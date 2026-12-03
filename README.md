@@ -1,6 +1,17 @@
 # 双臂机器人 VLA 项目
 
-覆盖 GR00T N1.5、PICO 与 MuJoCo 仿真、LeRobot 转换、模型评估、珞石 AR5 真机遥操及三视角采集。2026-12-03 已建立正式本地 Git 管理。**本页上半部随管理仓库迁移，下半部需要工位受控资产。**
+覆盖 GR00T N1.5、PICO 与 MuJoCo 仿真、LeRobot 转换、模型评估、珞石 AR5 真机遥操及三视角采集。2026-12-03 已建立正式本地 Git 管理。标有“本机”的入口需要完整工位或授权恢复副本。
+
+## 第五阶段常用入口
+
+| 我想做的事 | 从这里开始 |
+|---|---|
+| 画出整个系统，沿数据流和控制流读源码 | [本机 · 架构图](knowledge/MODEL_AND_DATA.md#m01) · [本机 · 15 个模块](knowledge/README.md) · [本机 · 个人读码与自测](knowledge/STUDY_ROUTE.md) |
+| 从症状追到代码与现场证据 | [本机 · 12 个故障案例](knowledge/CASES.md) · [本机 · 91 个问题的学习索引](knowledge/ISSUES.md) · [本机 · 26 篇既有笔记映射](knowledge/NOTES_MAP.md) |
+| 查研发历史、代码版本、实验及成果 | [本机 · 时间线](DEVELOPMENT_TIMELINE.md) · [代码版本](docs/GIT_PROJECTS.md) · [本机 · 实验](experiments/README.md) · [本机 · 里程碑](MILESTONES.md) |
+| 开始研发、验证发布或恢复 | [日常 Git](docs/DAILY_GIT.md) · [开发到运行的流程](docs/RELEASE_WORKFLOW.md) · [本机 · 离线验证收据](local-audit/phase5/VERIFICATION.md) · [本机 · 完整工程复现](REPRODUCTION_GUIDE.md) |
+
+站内技术章节含内部源码与现场证据，归入受控资产。可迁移的管理 Git 保存[章节及校验目录](docs/LEARNING_SOURCES.tsv)，完整工作站保留原材料。
 
 ## 普通 Git 检出即可使用
 

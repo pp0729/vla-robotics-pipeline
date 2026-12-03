@@ -27,3 +27,7 @@
 !/scripts/review_index.py
 !/scripts/verify_runtime.py
 !/work-logs/TEMPLATE.md
+!/docs/RELEASE_WORKFLOW.md
+!/docs/LEARNING_SOURCES.tsv
+!/scripts/release_lab.py
+!/scripts/run_provenance.py

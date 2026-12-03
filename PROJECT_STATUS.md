@@ -13,3 +13,5 @@
 各项实验可在[本机 · 实验入口](experiments/README.md)查到原件。版本保护以[本机 · 实物清单](BACKUP_MANIFEST.md)、[本机 · 静态恢复结果](RESTORE_VERIFICATION.md)及[本机 · 环境验证](environment/RUNTIME_ENVIRONMENT.md)为准。源工程的现场状态按[本机 · 实机审查](archive/chatgpt/CHAT-004/CURRENT_ENGINEERING_STATE.md)登记。
 
 管理仓库初始清单、四个独立源码库与验收等级见 [Git · 工程版本](docs/GIT_PROJECTS.md)。工作站授权副本和待执行的异盘备份分别由[本机 · 提交审计](local-audit/phase4/MANAGEMENT_COMMIT.md)与 [Git · 备份计划](docs/MEDIA_BACKUP_PLAN.md)索引。
+
+2026-12-03 已在独立目录完成双仓发布、安装、漂移拒绝、回滚及进程内取证。[本机 · 运行收据](local-audit/phase5/VERIFICATION.md)记录实际覆盖范围。真实启动器保持当前路径，工位启用仍需按[迁移范围](docs/RELEASE_WORKFLOW.md)单独验收。技术学习已有读码与闭卷题，个人掌握程度留待本人验证。

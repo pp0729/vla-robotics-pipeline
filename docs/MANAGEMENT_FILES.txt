@@ -8,12 +8,16 @@ docs/ASSET_LAYERS.md
 docs/DAILY_GIT.md
 docs/GIT_PROJECTS.md
 docs/HISTORY_CATALOG.tsv
+docs/LEARNING_SOURCES.tsv
 docs/LOCATIONS.tsv
 docs/MANAGEMENT_FILES.txt
 docs/MEDIA_BACKUP_PLAN.md
+docs/RELEASE_WORKFLOW.md
 experiments/TEMPLATE.md
 scripts/media_snapshot.py
 scripts/new_task.py
+scripts/release_lab.py
 scripts/review_index.py
+scripts/run_provenance.py
 scripts/verify_runtime.py
 work-logs/TEMPLATE.md

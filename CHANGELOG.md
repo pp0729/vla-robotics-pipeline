@@ -1,5 +1,10 @@
 # 管理项目变更
 
+## 2026-12-03 · 第五阶段研发闭环与技术学习
+
+- 增加不可变发布配方、进程内来源记录和可复演的安装/回滚试验。[流程](docs/RELEASE_WORKFLOW.md) · [本机 · 实验收据](local-audit/phase5/VERIFICATION.md)
+- 建立 15 个模块的阅读入口、91 项原问题的传播链索引和 26 篇原笔记映射，附个人读码及答辩作业。[本机 · 技术学习](knowledge/README.md) · [本机 · 任务记录](work-logs/TASK-20261203-003.md)
+
 ## 2026-12-03 · 第四阶段本地 Git 管理
 
 - 管理仓库以显式清单建立首个本地提交。逐文件 SHA 和提交审计写在本机 `local-audit/phase4/MANAGEMENT_COMMIT.md`。可用 `git rev-list --max-parents=0 main` 独立定位初始提交。

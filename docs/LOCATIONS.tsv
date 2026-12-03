@@ -16,3 +16,7 @@ external	B	asset:XR_WORKTREE	当前实际工位，路径由本机 REPOSITORIES.m
 external	C	asset:WORK_NOTES	独立维护的 26 篇工作笔记，由本机知识索引定位
 external	C	asset:TRAINING_STORAGE	训练数据和模型服务器；远端实物以授权清单为准
 excluded	D	excluded:account-material	无项目副本；不登记个人账户入口
+git	A	repo:docs/RELEASE_WORKFLOW.md	开发到实验、离线发布工具及迁移边界
+git	A	repo:docs/LEARNING_SOURCES.tsv	可迁移索引，内容按 SHA 回指授权工作站
+local	B/C	station:knowledge/	学习资料及项目技术映射；授权环境阅读
+local	B/C	station:local-audit/phase5/	原工位入口、测试配方、发布包、安装事务及试次回执
