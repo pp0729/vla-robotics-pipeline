@@ -32,7 +32,10 @@ def attest_modules(slot, package_sha, receipt_id, run_id, role, expected, *, inp
         if not origin or not Path(origin).is_absolute() or Path(origin).resolve(strict=True) != root / rel:
             raise ValueError("unexpected loaded module origin: " + name)
         with (root / rel).open("rb") as stream:
-            actual = hashlib.file_digest(stream, "sha256").hexdigest()
+            digest = hashlib.sha256()
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+            actual = digest.hexdigest()
         if actual != row["sha256"]:
             raise ValueError("loaded module's file differs: " + name)
         observed[name] = {"origin": str(root / rel), "sha256": actual}

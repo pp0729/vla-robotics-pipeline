@@ -8,6 +8,7 @@ README.md
 docs/ASSET_LAYERS.md
 docs/DAILY_GIT.md
 docs/GIT_PROJECTS.md
+docs/GPT_DAILY.md
 docs/GPT_DEVELOPMENT_PROMPT.md
 docs/HISTORY_CATALOG.tsv
 docs/LEARNING_SOURCES.tsv
@@ -16,7 +17,11 @@ docs/MANAGEMENT_FILES.txt
 docs/MEDIA_BACKUP_PLAN.md
 docs/PIPELINE_EVIDENCE.md
 docs/RELEASE_WORKFLOW.md
+docs/SERVER_FINGERPRINT_PLAN.json
+docs/SERVER_HANDOFF.md
+docs/STATION_ACCEPTANCE.md
 docs/STATION_DELIVERY.md
+docs/STATION_ROUTE_LOCK.json
 docs/TRAINING_FINGERPRINT_PLAN.json
 docs/WEB_DEVELOPMENT.md
 experiments/TEMPLATE.md
@@ -28,7 +33,9 @@ scripts/pipeline_evidence.py
 scripts/release_lab.py
 scripts/review_index.py
 scripts/run_provenance.py
+scripts/server_handoff.py
 scripts/station_delivery.py
+scripts/station_routes.py
 scripts/verify_runtime.py
 scripts/web_task.py
 work-logs/TEMPLATE.md

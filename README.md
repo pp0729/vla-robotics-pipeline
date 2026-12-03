@@ -2,6 +2,8 @@
 
 覆盖 GR00T N1.5、PICO 与 MuJoCo 仿真、LeRobot 转换、模型评估、珞石 AR5 真机遥操及三视角采集。2026-12-03 已建立正式本地 Git 管理。标有“本机”的入口需要完整工位或授权恢复副本。
 
+日常网页研发从[一页操作指南](docs/GPT_DAILY.md)开始。真实工位的入口、回退与现场验收见[工位切换清单](docs/STATION_ACCEPTANCE.md)；授权训练端采样和版本对照见[服务器交接](docs/SERVER_HANDOFF.md)。[本机 · 本次验收与独立审查材料](local-audit/final-acceptance/RESULTS.md)
+
 ## 开始一次网页 GPT 或本地 Codex 研发
 
 | 手头的任务 | 入口 |

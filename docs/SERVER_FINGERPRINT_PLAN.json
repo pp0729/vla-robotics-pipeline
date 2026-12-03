@@ -1,0 +1,26 @@
+{
+  "schema": "vla-fingerprint-plan/1",
+  "repos": {
+    "groot": [
+      "gr00t/experiment/ar5/data_config.py",
+      "gr00t/experiment/data_config.py",
+      "gr00t/data/dataset.py",
+      "gr00t/model/policy.py",
+      "gr00t/model/gr00t_n1.py",
+      "scripts/gr00t_finetune.py",
+      "scripts/finetune_ar5_batch.sh",
+      "pyproject.toml",
+      "scripts/inference_service.py",
+      "scripts/eval_policy.py",
+      "gr00t/utils/eval.py",
+      "gr00t/utils/video.py"
+    ],
+    "xr": [
+      "scripts/misc/export_ar5_b_lerobot.py",
+      "scripts/misc/export_ar5_b_precomp_targets.py",
+      "scripts/misc/check_ar5_b_n15_loader.py"
+    ]
+  },
+  "assets": {},
+  "ar5_adapter_repo": "groot"
+}

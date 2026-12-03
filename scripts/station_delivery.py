@@ -19,6 +19,10 @@ from review_index import checked_name
 PROFILE = Path("local-audit/web-workflow/station/profile.json")
 RESTORE = Path("protection/20261203/restore-check/host")
 STATE = "vla-station-ledger/1"
+ENROLL_DIR = Path("local-audit/final-acceptance/station")
+SINGLE = "xr/scripts/simulation/teleop_ar5.py"
+SITE_RESOURCE = "configs/ar5_local_resources.json"
+SITE_SOURCE = "controlled/ar5_local_resources.json"
 require = release.require
 
 
@@ -210,7 +214,7 @@ def verify_review(management, src):
     require(sorted(rows,key=lambda r:r["path"]) == sorted(src["changes"],key=lambda r:r["path"]), "accepted change set differs")
 
 
-def source_gate(management, manifest):
+def source_gate(management, manifest, first_single=None):
     from external_update import source_head
     primary = manifest.get("source_review")
     if primary:
@@ -224,8 +228,12 @@ def source_gate(management, manifest):
                 "additional review does not match pinned project/commit")
     reviews = {}
     for project, commit in sorted(manifest["commits"].items()):
-        require(source_head(management,project)["base_commit"] == commit, "candidate is not the current integration commit for " + project)
+        current = source_head(management,project)["base_commit"]
         repo = management/"managed-repos"/project
+        if first_single and project == "xr" and commit == first_single:
+            release.git(repo,"merge-base","--is-ancestor",commit,current)
+        else:
+            require(current == commit, "candidate is not the current integration commit for " + project)
         refs = release.git(repo,"for-each-ref","--format=%(refname) %(objectname)","refs/heads/review/TASK-*").decode().splitlines()
         tasks = {row.split()[0].rsplit("/",1)[-1] for row in refs if row.split()[1] == commit}
         resolved = {}
@@ -279,9 +287,50 @@ def target_mode(prior, spec):
     return mode & ~0o111
 
 
-def plan(lab, sha, management, root, profile, state):
+def single_enrollment(management, root, profile, state, manifest, digest, package):
+    """Validate the single bounded first transition from protected legacy bytes to reviewed Git."""
+    from station_routes import LOCK
+    pinned = release.git(management,"cat-file","blob","HEAD:" + LOCK)
+    import json
+    require(json.loads(pinned)["single_enrollment_sha256"] == digest, "different single-source registration in management Git")
+    # No path, destination, expected preimage, or command comes from the update ZIP.
+    record_path = release.ordinary(management / ENROLL_DIR / "single-enrollment.json")
+    require(release.file_sha(record_path) == release.hex_id(digest), "different single-source enrollment registration")
+    record = release.read_json(record_path)
+    require(record["schema"] == "vla-single-enrollment/1", "unknown enrollment schema")
+    require(package == record["enrollment_package_sha256"] and manifest["commits"] == {"xr":record["commit"]}
+            and manifest["source_review"]["review_sha256"] == record["review_sha256"],
+            "first enrollment requires the exact archived XR-only field release")
+    repo = management / "managed-repos/xr"
+    source = SINGLE.split("/", 1)[1]
+    path = reference(profile, SINGLE)
+    old = record["source_before"]
+    reg = profile["entrypoints"]["single"]
+    require(reg["path"] == path and reg["sha256"] == old["sha256"]
+            and snapshot(local(root, path)) == old
+            and git_file(repo, state["commits"]["xr"], source) is None,
+            "single source differs from protected preimage or already enrolled")
+    reviewed = {"project":"xr", "commit":record["commit"], "review_sha256":record["review_sha256"]}
+    proof = release.read_json(release.ordinary(management/"local-audit/external-updates"/release.hex_id(record["review_sha256"])/"ACCEPTED.json"))
+    require(all(proof[k] == v for k,v in reviewed.items()), "single adoption review mismatch")
+    verify_review(management, proof)
+    release.git(repo,"merge-base","--is-ancestor",record["commit"],manifest["commits"]["xr"])
+    received = git_file(repo,record["commit"],source)
+    require(received == {"sha256":record["source_after_sha256"],"executable":False}
+            and manifest["files"][SINGLE]["sha256"] == received["sha256"]
+            and manifest["files"][SINGLE]["mode"] == "100644",
+            "first adoption requires the same reviewed source bytes")
+    cfg = release.ordinary(management / ENROLL_DIR / "ar5_local_resources.json")
+    require(release.file_sha(cfg) == release.hex_id(record["config_sha256"]), "controlled config drift")
+    config_target = local(root, str(Path(profile["roots"]["xr"])/SITE_RESOURCE))
+    require(config_target.parent.is_dir() and not config_target.exists(), "controlled config must be new at enrollment")
+    return record
+
+
+def plan(lab, sha, management, root, profile, state, enrollment=None):
     manifest = release.verify(lab,management,sha)
-    reviews = source_gate(management,manifest)
+    adoption = single_enrollment(management,root,profile,state,manifest,enrollment,sha) if enrollment else None
+    reviews = source_gate(management,manifest,adoption["commit"] if adoption else None)
     for name, spec in manifest["bindings"].items():
         binding = profile["bindings"].get(name)
         require(binding and spec["path"] == (RESTORE/binding["path"]).as_posix() and spec["sha256"] == binding["sha256"],
@@ -289,6 +338,7 @@ def plan(lab, sha, management, root, profile, state):
     status = check_station(root,profile,state)
     protected = {v["path"] for v in profile["bindings"].values()}
     protected.update(v["path"] for k,v in profile["entrypoints"].items() if k not in {"panel-app","dual"})
+    cfg_path = (Path(profile["roots"]["xr"]) / SITE_RESOURCE).as_posix()
     changes = {}
     for name in planned_names(management,profile,manifest,state):
         path = reference(profile,name)
@@ -298,16 +348,33 @@ def plan(lab, sha, management, root, profile, state):
         old = snapshot(f)
         component, sub = name.split("/",1)
         anchor = git_file(management/"managed-repos"/component, state["commits"][component], sub)
+        if name == SINGLE and adoption:
+            anchor = {"sha256":adoption["source_before"]["sha256"],"executable":False}
         require((old and old["sha256"]) == (anchor and anchor["sha256"]), "runtime differs from source preimage: " + name)
         if old:
             require(bool(old["mode"] & 0o111) == anchor["executable"], "target executable bit differs: " + name)
         spec = manifest["files"].get(name)
         post = None if spec is None else {"sha256":spec["sha256"], "mode":target_mode(old,spec)}
-        if path in protected:
+        # After the first transaction, normal Git releases can update only the adopted source.
+        # The local config remains pinned in the ledger. Removal of the entrypoint remains denied.
+        single_admitted = (name == SINGLE and post is not None
+                           and (adoption or (state["paths"].get(cfg_path) and state["paths"].get(path) == old)))
+        if path in protected and not single_admitted:
             require(post == old and old is not None, "protected runtime binding can only be verified: " + name)
         changes[path] = {"source":name, "before":old,"after":post}
+    if adoption:
+        for sub, digest in adoption["runtime_dependencies"].items():
+            checked_name(sub)
+            require(sub.startswith("scripts/") and sub.endswith(".py"), "unexpected controlled runtime dependency")
+            target = reference(profile, "xr/" + sub)
+            actual = snapshot(local(root,target))
+            require(target not in changes and actual and actual["sha256"] == release.hex_id(digest),
+                    "controlled dependency differs: " + sub)
+            changes[target] = {"source":"controlled-dependency/" + sub, "before":actual,"after":actual}
+        require(cfg_path not in changes, "config overlaps code")
+        changes[cfg_path] = {"source":SITE_SOURCE,"before":None,"after":{"sha256":adoption["config_sha256"],"mode":0o600}}
     st = root.stat()
-    return {"schema":"vla-station-plan/1","root":str(root),"identity":[st.st_dev,st.st_ino],
+    return {**({"single_enrollment_sha256":enrollment} if adoption else {}), "schema":"vla-station-plan/1","root":str(root),"identity":[st.st_dev,st.st_ino],
             "disk_before":status["disk_fingerprint"],"previous_receipt":state["receipt"],"package":sha,
             "commits":manifest["commits"],"source_review":manifest.get("source_review"),"verified_reviews":reviews,
             "manifest_sha256":release.digest(release.encoded(manifest)),
@@ -383,18 +450,25 @@ def apply(lab, management, root, base, profile, state, plan_id):
         if prev.get("plan_sha256")==plan_id and prev["operation"]=="apply":
             check_station(root,profile,state)
             return prev
-    require(registered==plan(lab,registered["package"],management,root,profile,state), "audited inputs or predecessor changed")
+    require(registered==plan(lab,registered["package"],management,root,profile,state,registered.get("single_enrollment_sha256")), "audited inputs or predecessor changed")
     paths = dict(state["paths"])
     with zipfile.ZipFile(lab/"packages"/(registered["package"]+".zip")) as archive:
         for path, row in registered["changes"].items():
             if row["before"]:
                 save_object(base,local(root,path).read_bytes(),row["before"]["sha256"])
             if row["after"]:
-                save_object(base,archive.read("code/"+row["source"]),row["after"]["sha256"])
+                if row["source"] == SITE_SOURCE and registered.get("single_enrollment_sha256"):
+                    payload = release.ordinary(management / ENROLL_DIR / "ar5_local_resources.json").read_bytes()
+                elif row["source"].startswith("controlled-dependency/") and row["after"] == row["before"] and registered.get("single_enrollment_sha256"):
+                    payload = local(root,path).read_bytes()
+                else:
+                    payload = archive.read("code/" + row["source"])
+                save_object(base,payload,row["after"]["sha256"])
             paths[path]=row["after"]
     event = {"schema":"vla-field-transaction/1","id":uuid.uuid4().hex,"utc":release.utc(),"operation":"apply","plan_sha256":plan_id,
              "to":registered["package"],"root":str(root),"slots":{k:str(root/v) for k,v in profile["roots"].items()},
              **{k:registered[k] for k in ("previous_receipt","package","source_review","verified_reviews","commits","changes","manifest_sha256","bindings_sha256","profile_sha256")},
+             **({"single_enrollment_sha256":registered["single_enrollment_sha256"]} if "single_enrollment_sha256" in registered else {}),
              "old_state":state}
     return commit_transaction(root,base,profile,state,event,{**state["commits"],**registered["commits"]},paths)
 
@@ -404,13 +478,23 @@ def rollback(root,base,profile,state,wanted):
     require(state["receipt"] == wanted and wanted and len(wanted)==32 and all(c in "0123456789abcdef" for c in wanted),
             "selected receipt is not the active transaction")
     old = release.read_json(release.ordinary(base/"receipts"/(wanted+".json")))
+    # A prior rollback has its own audit ID. Its logical installed version is the
+    # original transaction it restored; follow only the active receipt's chain.
+    visited = {wanted}
+    while old["operation"] == "rollback":
+        previous = old["restored_receipt"]
+        require(previous and re.fullmatch("[0-9a-f]{32}",previous) and previous not in visited,
+                "already at the pre-adapter station, or corrupted rollback history")
+        visited.add(previous)
+        old = release.read_json(release.ordinary(base/"receipts"/(previous+".json")))
+        require(old["id"] == previous, "restored receipt identity mismatch")
     require(old["operation"] == "apply","rollback targets an installation")
     changes = {path:{**row,"before":row["after"],"after":row["before"]} for path,row in old["changes"].items()}
     event = {"id":uuid.uuid4().hex,"utc":release.utc(),"operation":"rollback","previous_receipt":wanted,
-             "undo":wanted,"changes":changes,"restored_receipt":old["old_state"]["receipt"],"old_state":state}
+             "undo":old["id"],"changes":changes,"restored_receipt":old["old_state"]["receipt"],"old_state":state}
     # Keep restored files in the readback set even when this was the first deployment.
     return commit_transaction(root,base,profile,state,event,old["old_state"]["commits"],
-                              {**old["old_state"]["paths"], **{path:r["after"] for path,r in changes.items()}})
+                              {**state["paths"], **old["old_state"]["paths"], **{path:r["after"] for path,r in changes.items()}})
 
 
 def recover(root,base,profile,state):
@@ -436,7 +520,7 @@ def recover(root,base,profile,state):
     return result
 
 
-def new_image(lab,sha,management):
+def new_image(lab,sha,management, *, include_routes=False):
     profile = layout(management)
     manifest = release.verify(lab,management,sha)
     state = initial(profile)
@@ -468,13 +552,31 @@ def new_image(lab,sha,management):
             else:
                 dest.write_bytes(release.git(repo,"cat-file","blob",initial_commit+":"+sub))
                 dest.chmod(0o755 if source["executable"] else 0o644)
+    # Populate only registered controlled source dependencies from verified restore bytes.
+    enrollment_file = management / ENROLL_DIR / "single-enrollment.json"
+    if SINGLE in manifest["files"] and enrollment_file.is_file():
+        registration = release.read_json(release.ordinary(enrollment_file))
+        for sub, digest in registration["runtime_dependencies"].items():
+            checked_name(sub)
+            require(sub.startswith("scripts/") and sub.endswith(".py"), "unexpected controlled runtime dependency")
+            rel = reference(profile, "xr/" + sub)
+            src = release.ordinary(management / RESTORE / rel)
+            require(release.file_sha(src) == release.hex_id(digest), "restored controlled source differs: " + sub)
+            target = local(root,rel)
+            target.parent.mkdir(parents=True,exist_ok=True)
+            if not target.exists():
+                shutil.copy2(src,target)
     (root/"tmp").mkdir()
     (root/".offline-image").write_text(STATE)
+    if include_routes:
+        from station_routes import inspect, seed_restore_routes
+        seed_restore_routes(management,root)
+        inspect(management,root,state)
     check_station(root,profile,state)
     return root
 
 
-def ticket_for(root, base, profile, state, sha, receipt, run_id, role, aliases):
+def ticket_for(root, base, profile, state, sha, receipt, run_id, role, aliases, registered_route=None, management=None):
     check_station(root,profile,state)
     require(receipt and state["receipt"] == receipt and re.fullmatch("[0-9a-f]{32}",receipt),
             "running transaction differs from requested receipt")
@@ -494,8 +596,15 @@ def ticket_for(root, base, profile, state, sha, receipt, run_id, role, aliases):
         require(all(part.isidentifier() for part in alias.split(".")) and source in files, "module outside this installation")
         path, meta = files[source]
         expected[alias] = {"path":path,"sha256":meta["sha256"]}
+    route_field = {}
+    if registered_route:
+        from station_routes import inspect
+        require(registered_route == role and not aliases, "registered ticket requires its exact role and module set")
+        route, expected = inspect(management,root,state,role)
+        route_field = {"registered_route":role,"route_management_commit":route["management_commit"],
+                       "route_lock_sha256":route["route_lock_sha256"]}
     require(expected,"missing module roles")
-    return {"schema":"vla-station-ticket/1","slot":str(root),"package":sha,"receipt":receipt,"run_id":run_id,
+    return {**route_field,"schema":"vla-station-ticket/1","slot":str(root),"package":sha,"receipt":receipt,"run_id":run_id,
             "role":role,"aliases":aliases,"expected":expected,"commits":event["commits"],"activation":activation,
             "manifest_sha256":event["manifest_sha256"],"bindings_sha256":event["bindings_sha256"]}
 
@@ -506,7 +615,7 @@ def attest_ticket(management, ticket, run_directory, input_digests=None):
     with ledger(Path(management).resolve(strict=True), Path(ticket["slot"])) as (root,base,profile,state):
         require(not (base/"pending.json").exists(),"installation in progress")
         expected = ticket_for(root,base,profile,state,ticket["package"],ticket["receipt"],ticket["run_id"],
-                              ticket["role"],ticket["aliases"])
+                              ticket["role"],ticket["aliases"],ticket.get("registered_route"),Path(management))
         require(expected==ticket,"runtime ticket differs from the current installation")
         run_directory = Path(run_directory).absolute()
         cache = run_directory / "pycache"
@@ -522,24 +631,79 @@ def attest_ticket(management, ticket, run_directory, input_digests=None):
         report=attest_modules(root,ticket["package"],ticket["receipt"],ticket["run_id"],ticket["role"],
                               ticket["expected"],input_digests=input_digests)
         report.update(commits=ticket["commits"],manifest_sha256=ticket["manifest_sha256"],bindings_sha256=ticket["bindings_sha256"])
+        if ticket.get("registered_route"):
+            report.update(registered_route=ticket["registered_route"],route_management_commit=ticket["route_management_commit"],
+                          route_lock_sha256=ticket["route_lock_sha256"])
         return save_attestation(run_directory,report)
 
 
+RUN_GROUPS = {
+    "left":("left-single","left-input"), "right":("right-single","right-input"),
+    "dual":("dual-supervisor","dual-input","dual-left","dual-right"),
+    "capture":("capture-client","capture-service"), "frame":("frame-check",),
+    "pico":("pico-support",),
+}
+RUN_GROUPS["console"] = ("panel", *RUN_GROUPS["left"], *RUN_GROUPS["right"], *RUN_GROUPS["dual"], "frame-check")
+
+
+def prepare_run(management, root, base, profile, state, sha, receipt, run_id, workflow):
+    """Write an entire process-role ticket set atomically. Never start an application."""
+    require(re.fullmatch(r"EXP-[A-Za-z0-9_.-]{1,90}",run_id), "choose a new EXP run identifier")
+    parent = base/"runs"
+    parent.mkdir(mode=0o700,exist_ok=True)
+    require(parent.resolve(strict=True)==parent and parent.stat().st_uid==os.getuid()
+            and stat.S_IMODE(parent.stat().st_mode)==0o700,"unsafe run parent")
+    dest = parent/run_id
+    require(not os.path.lexists(dest),"run identifier already reserved")
+    roles = RUN_GROUPS[workflow]
+    with tempfile.TemporaryDirectory(dir=parent) as work:
+        stage = Path(work)/"run"
+        stage.mkdir(mode=0o700)
+        manager_commit = None
+        for role in roles:
+            ticket = ticket_for(root,base,profile,state,sha,receipt,run_id,role,{},role,management)
+            require(manager_commit is None or manager_commit == ticket["route_management_commit"],"management commit moved")
+            manager_commit = ticket["route_management_commit"]
+            release.write_json(stage/(role+".ticket.json"),ticket)
+        spec = {"schema":"vla-prepared-run/1","run_id":run_id,"workflow":workflow,"roles":list(roles),
+                "package":sha,"installation_receipt":receipt,"management_commit":manager_commit,
+                "run_directory":str(dest),"VLA_RUN_DIRECTORY":str(dest),
+                "reviewed_management_import_directory":str(management/"scripts"),
+                "python_options":["-B","-X","pycache_prefix="+str(dest/"pycache")],
+                "station_root":str(root),"state":"prepared; no process or device started"}
+        release.write_json(stage/"PREPARED.json",spec)
+        release.sync_path(stage)
+        stage.rename(dest)
+        release.sync_path(parent)
+    return spec
+
+
 def add_commands(commands):
-    for action in ("image","plan","apply","status","rollback","recover","ticket"):
+    check = commands.add_parser("station-preflight",help="read actual registered paths and Git identities without creating any station ledger")
+    check.add_argument("--image",type=Path,required=True)
+    for action in ("image","plan","apply","status","rollback","recover","ticket","run-prepare"):
         sub = commands.add_parser("station-"+action)
         sub.add_argument("lab",type=Path)
-        if action in {"image","plan","ticket"}:
+        if action in {"image","plan","ticket","run-prepare"}:
             sub.add_argument("sha",type=release.hex_id)
+        if action=="image":
+            sub.add_argument("--include-routes",action="store_true",help="materialize every registered baseline for offline launch preparation")
+        if action=="plan":
+            sub.add_argument("--enroll-single",type=release.hex_id,help="explicit digest of the measured protected-to-Git registration")
         if action=="apply":
             sub.add_argument("plan_id",type=release.hex_id)
         if action=="rollback":
             sub.add_argument("receipt")
-        if action=="ticket":
+        if action in {"ticket","run-prepare"}:
             sub.add_argument("--receipt",required=True)
             sub.add_argument("--run-id",required=True)
+        if action=="run-prepare":
+            sub.add_argument("--workflow",choices=sorted(RUN_GROUPS),required=True)
+        if action=="ticket":
             sub.add_argument("--role",required=True)
-            sub.add_argument("--module",required=True,action="append",help="import.name=component/path.py")
+            selection = sub.add_mutually_exclusive_group(required=True)
+            selection.add_argument("--module",action="append",help="import.name=component/path.py")
+            selection.add_argument("--registered-route",action="store_true",help="verify all registered module origins for this role")
         if action!="image":
             sub.add_argument("--image",type=Path,required=True,help="explicit / for approved live host or isolated image root")
         if action in {"apply","rollback","recover"}:
@@ -549,9 +713,24 @@ def add_commands(commands):
 
 def dispatch(args):
     management = args.management.resolve(strict=True)
+    if args.command == "station-preflight":
+        from station_routes import inspect
+        root = root_for(args.image)
+        profile = layout(management)
+        base = management/"local-audit/web-workflow/station-runtime" if root==Path("/") else root/".release-control"
+        require(base.resolve()==base and not (base/"pending.json").exists(),"linked or pending station ledger")
+        f = base/"state.json"
+        state = release.read_json(release.ordinary(f)) if f.exists() else initial(profile)
+        before = check_station(root,profile,state)
+        report, _ = inspect(management,root,state)
+        require(state == (release.read_json(release.ordinary(f)) if f.exists() else initial(profile))
+                and not (base/"pending.json").exists() and before == check_station(root,profile,state),
+                "station changed during read-only preflight")
+        print(release.encoded({**report,"station":before}).decode().strip())
+        return
     with release.locked(args.lab) as (lab,_):
         if args.command == "station-image":
-            print(new_image(lab,args.sha,management))
+            print(new_image(lab,args.sha,management,include_routes=args.include_routes))
             return
         with ledger(management,args.image) as (root,base,profile,state):
             if args.command == "station-recover":
@@ -560,17 +739,19 @@ def dispatch(args):
             else:
                 require(not (base/"pending.json").exists(), "pending deployment; run station-recover in the stopped window")
                 if args.command == "station-plan":
-                    result = plan(lab,args.sha,management,root,profile,state)
+                    result = plan(lab,args.sha,management,root,profile,state,args.enroll_single)
                     plan_id = release.digest(release.encoded(result))
                     release.write_json(base/"plans"/(plan_id+".json"),result)
                     result = {"plan_sha256":plan_id,"plan_file":str(base/"plans"/(plan_id+".json")),"root":str(root),
                               "package":args.sha,"changed_count":sum(r["before"]!=r["after"] for r in result["changes"].values())}
+                elif args.command == "station-run-prepare":
+                    result = prepare_run(management,root,base,profile,state,args.sha,args.receipt,args.run_id,args.workflow)
                 elif args.command == "station-ticket":
-                    pairs=[item.split("=",1) for item in args.module]
+                    pairs=[item.split("=",1) for item in args.module or []]
                     require(all(len(pair)==2 for pair in pairs),"module syntax is name=component/path")
                     aliases=dict(pairs)
                     require(len(aliases)==len(pairs),"duplicate module role")
-                    result=ticket_for(root,base,profile,state,args.sha,args.receipt,args.run_id,args.role,aliases)
+                    result=ticket_for(root,base,profile,state,args.sha,args.receipt,args.run_id,args.role,aliases,args.role if args.registered_route else None,management)
                 elif args.command == "station-apply":
                     with stopped_window(root,profile):
                         result = apply(lab,management,root,base,profile,state,args.plan_id)

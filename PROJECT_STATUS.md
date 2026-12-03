@@ -17,3 +17,5 @@
 2026-12-03 已在独立目录完成双仓发布、安装、漂移拒绝、回滚及进程内取证。[本机 · 运行收据](local-audit/phase5/VERIFICATION.md)记录实际覆盖范围。真实启动器保持当前路径，工位启用仍需按[迁移范围](docs/RELEASE_WORKFLOW.md)单独验收。技术学习已有读码与闭卷题，个人掌握程度留待本人验证。
 
 网页与本地修改已有统一签发、审查和受控制品路径。已在隔离的研发库与工位镜像实际验证更新、安装、进程取证和回滚。训练服务器现态与真实工位运行仍以各自实际收据核验。[双渠道操作](docs/WEB_DEVELOPMENT.md) · [本次离线证据](local-audit/web-workflow/VALIDATION.md)
+
+单臂通用源码已从保护原件接管进 XR 集成引用 `d2652c6f`。现场继续使用原安装。首次切换、真实进程逐角色验收、实际训练服务器指纹及最终权重仍待各自实物收据。[本机 · 任务验收](local-audit/final-acceptance/RESULTS.md) · [GPT 日常操作](docs/GPT_DAILY.md)

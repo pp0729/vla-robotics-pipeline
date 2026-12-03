@@ -318,6 +318,191 @@ def release(root, args):
             "reviews":{p:r["review_sha256"] for p,r in reviews.items()},"commits":packed["commits"]}
 
 
+def task_folder(root, task):
+    folder = root/"local-audit"/"web-tasks"/check_task(task)
+    require(folder.resolve(strict=True) == folder, "invalid issued task directory")
+    scope = external_update.parse(external_update.file_bytes(folder/"SCOPE.json", review_index.LIMIT))
+    issued = external_update.parse(external_update.file_bytes(folder/"ISSUED.json", review_index.LIMIT))
+    require(scope["task"] == task and issued["task"] == task and
+            release_lab.file_sha(folder/"SCOPE.json") == issued["members"]["SCOPE.json"], "issued task scope drift")
+    return folder, scope
+
+
+def save_event(folder, record):
+    raw = as_json(record)
+    dest = private_store(folder, "activity")/(digest(raw)+".json")
+    with tempfile.NamedTemporaryFile(dir=dest.parent) as temp:
+        temp.write(raw)
+        temp.flush()
+        os.fsync(temp.fileno())
+        try:
+            os.link(temp.name, dest)
+        except FileExistsError:
+            require(external_update.file_bytes(dest, len(raw)) == raw, "activity record differs")
+    return str(dest)
+
+
+def receive(root, args):
+    folder, scope = task_folder(root, args.task)
+    path = args.delivery.absolute()
+    kind = external_update.checked_input(path)
+    if args.declared_base:
+        if kind == ".zip":
+            require(args.target is None, "use --map for a legacy ZIP")
+            delivery = external_update.bind_zip(root, args.task, path, args.declared_base, args.map)
+        else:
+            require(not args.map, "use --target for a single file")
+            delivery = external_update.bind_delivery(root, args.task, path, args.declared_base, args.target)
+    else:
+        require(not args.map and not args.target, "unmanifested delivery needs the author's --declared-base")
+        delivery = external_update.read_delivery(path, None)
+    manifest = external_update.parse(delivery.manifest_bytes)
+    require(manifest["task"] == args.task and manifest["project"] == scope["project"]
+            and manifest["base_commit"] == scope["base_commit"], "delivery and issued task differ")
+    result = external_update.remember_name(external_update.save_review(root, delivery), path)
+    result["activity"] = save_event(folder, {"action":"review","task":args.task,"review":result["review_sha256"],
+                                               "delivery":digest(delivery.raw),"diff":result["diff"]})
+    return result
+
+
+def approve(root, args):
+    directory = external_update.receipt_dir(root,args.review)
+    review = external_update.parse(external_update.file_bytes(directory/"REVIEW.json", review_index.LIMIT))
+    require(digest(external_update.canonical(review)) == args.review, "original review drift")
+    task = check_task(review["task"])
+    folder = None
+    if review.get("web_scope_sha256") or (root/"local-audit/web-tasks"/task).exists():
+        folder, scope = task_folder(root,task)
+        require(scope["project"] == review["project"] and scope["base_commit"] == review["parent"],
+                "review and issued task differ")
+    entry = external_update.accept(root, args.review, args.review)
+    if folder:
+        save_event(folder, {"action":"accept","task":entry["task"],"review":args.review,"commit":entry["commit"]})
+    if args.code_only:
+        return entry
+    args.lab = release_lab.initialize()
+    args.profile = None
+    try:
+        result = release(root, args)
+    except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
+        if folder:
+            save_event(folder, {"action":"build-failed","task":task,"review":args.review,"commit":entry["commit"],
+                                "error_type":type(error).__name__})
+        raise ValueError(f"Git accepted {entry['commit']}; no successful build. Retry approve {args.review}. Cause: {error}") from error
+    if folder:
+        save_event(folder, {"action":"build","task":entry["task"],"review":args.review,**result})
+    return result
+
+
+def trial(root, args):
+    # Always allocate a new offline station image. The daily command accepts no live root.
+    rid = release_lab.hex_id(args.review)
+    directory = external_update.receipt_dir(root, rid)
+    receipt = external_update.parse(external_update.file_bytes(directory/"ACCEPTED.json", review_index.LIMIT))
+    task = check_task(receipt["task"])
+    if (root/"local-audit/web-tasks"/task).is_dir():
+        folder, _ = task_folder(root, task)
+    else:
+        folder = private_store(root, "local-audit", "web-releases", rid)
+    args.lab = release_lab.initialize()
+    args.profile = None
+    package = release(root, args)
+    pkg = package["package_sha256"]
+    def station(action, *options, as_json=True):
+        cmd = [sys.executable, "-B", str(SCRIPT_DIR/"release_lab.py"), "--management", str(root),
+               "station-"+action, str(args.lab), *map(str, options)]
+        raw = subprocess.check_output(cmd, text=True)
+        return json.loads(raw) if as_json else raw.strip()
+
+    options = ["--include-routes"] if args.prepare_run else []
+    image = Path(station("image", pkg, *options, as_json=False))
+    require(image.parent == Path("/tmp") and image.name.startswith("vla-station-image-"), "expected offline image")
+    role = {"action":"trial","task":task,"review":rid,"package":pkg,"image":str(image),"lab":str(args.lab)}
+    save_event(folder, {**role,"step":"created"})
+    flags = ["--image", image]
+    enrollment = args.enroll_single
+    if enrollment == "registered":
+        lock_path = "docs/STATION_ROUTE_LOCK.json"
+        # Select only the receipt digest committed to the management repository.
+        lock = json.loads(git(root, "show", "HEAD:" + lock_path))
+        enrollment = release_lab.hex_id(lock["single_enrollment_sha256"])
+    maintenance = [*flags,"--maintenance-window","CONFIRMED"]
+    predecessor = None
+    if enrollment:
+        from station_delivery import ENROLL_DIR
+        registration = root/ENROLL_DIR/"single-enrollment.json"
+        require(release_lab.file_sha(release_lab.ordinary(registration)) == enrollment, "enrollment digest differs")
+        first_pkg = release_lab.hex_id(release_lab.read_json(registration)["enrollment_package_sha256"])
+        if first_pkg != pkg:
+            # The first transaction must use the exact archived adoption, even after further Git changes.
+            archived = release_lab.ordinary(registration.parent/"first-release/release.zip")
+            require(release_lab.file_sha(archived) == first_pkg, "first enrollment ZIP drift")
+            with archived.open("rb") as src, (args.lab/"packages"/(first_pkg+".zip")).open("xb") as dst:
+                shutil.copyfileobj(src,dst)
+            first_plan = station("plan", first_pkg, *flags, "--enroll-single",enrollment)
+            predecessor = station("apply",first_plan["plan_sha256"],*maintenance)
+            save_event(folder, {**role,"step":"enrolled-predecessor","package":first_pkg,"install_receipt":predecessor["id"]})
+            enrollment = None
+    enroll = ["--enroll-single", enrollment] if enrollment else []
+    plan = station("plan", pkg, *flags, *enroll)
+    event = station("apply", plan["plan_sha256"], *maintenance)
+    save_event(folder, {**role,"step":"installed","install_receipt":event["id"]})
+    run_setup = None
+    try:
+        if args.prepare_run:
+            run_setup = station("run-prepare",pkg,*flags,"--receipt",event["id"],"--run-id",
+                                "EXP-"+event["id"],"--workflow",args.prepare_run)
+        observed = station("status", *flags)
+        require(observed["receipt"] == event["id"], "installed receipt differs")
+    finally:
+        rollback = station("rollback", event["id"], *maintenance)
+    restored = station("status", *flags)
+    require(restored["receipt"] == rollback["id"], "rollback receipt differs")
+    result = {**role, "step":"rolled-back", "plan":plan, "installed":event, "disk_readback":observed,
+              "rollback":rollback, "restored_readback":restored, "enrolled_predecessor":predecessor,"prepared_roles":run_setup, "robot_execution":"not requested"}
+    return {"task":task, "package":pkg, "image":str(image), "install":event["id"], "rollback":rollback["id"],
+            "record":save_event(folder,result)}
+
+
+def finish(root, args):
+    folder, scope = task_folder(root, args.task)
+    require(args.note.strip() and len(args.note)<=2000, "supply a brief result or reason")
+    review_index.inspect(args.note.encode())
+    items = []
+    for path in sorted((folder/"activity").glob("*.json")):
+        raw = external_update.file_bytes(path,review_index.LIMIT)
+        require(path.stem == digest(raw), "task activity checksum differs")
+        event = json.loads(raw)
+        require(event["task"] == args.task, "mixed task records")
+        items.append({"action":event["action"],"step":event.get("step"),"review":event.get("review"),
+                      "commit":event.get("commit"),"package":event.get("package",event.get("package_sha256")),
+                      "sha256":path.stem,"record":str(path.relative_to(root))})
+    require(args.outcome != "reviewed" or any(r["action"]=="accept" for r in items), "no accepted revision in task record")
+    value = {"schema":"vla-task-close/1","task":args.task,"project":scope["project"],"base":scope["base_commit"],
+             "outcome":args.outcome,"operator_note":args.note,"activity":items,
+             "field_acceptance":"requires independently linked real run evidence"}
+    raw = as_json(value)
+    # Keep each closure, including later corrections. The work log points to content-addressed records.
+    area = private_store(folder,"closures")
+    dest = area/(digest(raw)+".json")
+    try:
+        with tempfile.NamedTemporaryFile(dir=area) as temp:
+            temp.write(raw);temp.flush();os.fsync(temp.fileno());os.link(temp.name,dest)
+    except FileExistsError:
+        require(external_update.file_bytes(dest,review_index.LIMIT)==raw,"closure drift")
+    log = root/"work-logs"/(args.task+".md")
+    require(log.resolve(strict=True)==log,"linked work log")
+    pointer = ("\n- "+args.outcome+" · ["+dest.stem[:12]+"](../"+dest.relative_to(root).as_posix()+")\n").encode()
+    import fcntl
+    with log.open("r+b") as stream:
+        fcntl.flock(stream,fcntl.LOCK_EX)
+        if pointer not in stream.read():
+            stream.write(pointer)
+            stream.flush()
+            os.fsync(stream.fileno())
+    return {"task":args.task,"record":str(dest),"work_log":str(log),"events":len(items)}
+
+
 def main():
     os.umask(0o077)
     parser=argparse.ArgumentParser(description=__doc__)
@@ -335,9 +520,30 @@ def main():
     build_cmd.add_argument("--with-review",help="include a second accepted project with the same registered dependency locks")
     build_cmd.add_argument("--profile",type=Path,help="override the registered station delta with a reviewed release profile")
     build_cmd.add_argument("--lab",type=Path,required=True)
+    incoming=sub.add_parser("receive",help="review a returned file for an issued task")
+    incoming.add_argument("task")
+    incoming.add_argument("delivery",type=Path)
+    incoming.add_argument("--declared-base",help="author's full commit for a plain ZIP, source or patch")
+    incoming.add_argument("--target")
+    incoming.add_argument("--map",action="append",default=[])
+    ok=sub.add_parser("approve",help="accept the named review and build locally")
+    ok.add_argument("review")
+    ok.add_argument("--with-review",help="another already accepted project review")
+    ok.add_argument("--code-only",action="store_true",help="accept Git source without building a release")
+    sim=sub.add_parser("trial",help="install, verify and roll back a newly allocated offline station image")
+    sim.add_argument("review")
+    sim.add_argument("--with-review")
+    sim.add_argument("--prepare-run", choices=("console","left","right","dual","capture","pico","frame"),
+                     help="prepare the full offline ticket set for a workflow before rollback")
+    sim.add_argument("--enroll-single",help="reviewed enrollment digest, for its initial migration only")
+    close=sub.add_parser("finish",help="attach the task result and observed receipts to its work log")
+    close.add_argument("task")
+    close.add_argument("--outcome",required=True,choices=("reviewed","blocked","cancelled"))
+    close.add_argument("--note",required=True)
     args=parser.parse_args()
     root=args.management.resolve(strict=True)
-    result=start(root,args) if args.cmd=="start" else release(root,args)
+    actions={"start":start,"receive":receive,"approve":approve,"release":release,"trial":trial,"finish":finish}
+    result=actions[args.cmd](root,args)
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
 

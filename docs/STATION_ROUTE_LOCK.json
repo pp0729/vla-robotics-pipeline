@@ -1,0 +1,715 @@
+{
+  "initial_xr": "ed3f4cdac70ca715bd99ac7a6234a77d4e24bc4c",
+  "private_map_sha256": "7be019cccfc5971bd17d1affba502b1f597e9c02b10d81cfb0005b45d4043dc2",
+  "roles": {
+    "capture-client": {
+      "__main__": "capture-app",
+      "camera_sources": "capture-sources",
+      "recorder": "capture-recorder"
+    },
+    "capture-service": {
+      "__main__": "capture-app",
+      "camera_sources": "capture-sources",
+      "recorder": "capture-recorder"
+    },
+    "dual-input": {
+      "ar5_operator.dual_pico": "xr-dual_pico",
+      "ar5_operator.left_pico": "xr-left_pico"
+    },
+    "dual-left": {
+      "ar5_operator.direct_live": "xr-direct_live",
+      "ar5_operator.dual_hardware": "xr-dual_hardware",
+      "ar5_operator.left_live_sdk": "xr-left_live_sdk"
+    },
+    "dual-right": {
+      "ar5_operator.direct_live": "xr-direct_live",
+      "ar5_operator.dual_hardware": "xr-dual_hardware",
+      "ar5_operator.right_station": "xr-right_station"
+    },
+    "dual-supervisor": {
+      "__main__": "dual",
+      "ar5_operator.dual_hardware": "xr-dual_hardware",
+      "ar5_operator.dual_pico": "xr-dual_pico"
+    },
+    "frame-check": {
+      "__main__": "panel-ar5_frame_check"
+    },
+    "left-input": {
+      "ar5_operator.left_pico": "xr-left_pico"
+    },
+    "left-single": {
+      "__main__": "single",
+      "ar5_operator.left_live": "xr-left_live",
+      "ar5_operator.left_live_sdk": "xr-left_live_sdk"
+    },
+    "panel": {
+      "__main__": "panel-app",
+      "controller": "panel-controller",
+      "left_session": "panel-left_session",
+      "right_session": "panel-right_session"
+    },
+    "pico-support": {
+      "__main__": "pico-keepawake"
+    },
+    "right-input": {
+      "ar5_operator.left_pico": "xr-left_pico"
+    },
+    "right-single": {
+      "__main__": "single",
+      "ar5_operator.left_live": "xr-left_live",
+      "ar5_operator.right_hardware": "xr-right_hardware"
+    }
+  },
+  "rows": {
+    "bounded": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 436,
+      "sha256": "bc8716dc7ff87d1d0127e8f4b75c934131c0deb29365b92a63a63040f78df4c1",
+      "xr_path": "scripts/simulation/run_ar5_teleop_bounded.sh"
+    },
+    "capture-app": {
+      "class": "active",
+      "kind": "file",
+      "mode": 436,
+      "sha256": "4d16f91325d6eef28ee6d564c29bfba7bdda9d80fc86091f40070c171ff8c3a3"
+    },
+    "capture-current": {
+      "class": "active",
+      "kind": "link",
+      "mode": 511,
+      "sha256": "1169e2091b48a6d62e114c5aebc50e4c5ca6f8f4f861c613a6d9cac189ce993f"
+    },
+    "capture-desktop": {
+      "class": "active",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "dbfe5f147ad199f300eae02dbabdfa4153eeeb26cfa203228640f9dfba24fb38"
+    },
+    "capture-desktop-copy": {
+      "class": "active",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "dbfe5f147ad199f300eae02dbabdfa4153eeeb26cfa203228640f9dfba24fb38"
+    },
+    "capture-profile": {
+      "class": "active",
+      "kind": "file",
+      "mode": 436,
+      "sha256": "4eb1de09b9115e521aa728a6eb84facd83fed194d716adda6956eac025a3b3b4"
+    },
+    "capture-receipt": {
+      "class": "active",
+      "kind": "file",
+      "mode": 384,
+      "sha256": "83971ac299fff203751d28937715eb8955c2bf94dcf95f718d45630510ba5a8a"
+    },
+    "capture-recorder": {
+      "class": "active",
+      "kind": "file",
+      "mode": 436,
+      "sha256": "2a0a3ab376261862db7ad49eef81aea1616a3a71a9e04965eec208c9c7af9c9f"
+    },
+    "capture-service": {
+      "class": "active",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "17830e409ff32de880972876504d1b5d1762e6e7d17bfe1d675b5888ad962984"
+    },
+    "capture-socket": {
+      "class": "active",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "d5c7dc66deb3e7449260c446e2f7e219963a65b1219bf2b785c143f4ca3d229b"
+    },
+    "capture-socket-enable": {
+      "class": "active",
+      "kind": "link",
+      "mode": 511,
+      "sha256": "267211daac0a8770e52c1ff9488df1f55ff5053e7bacab5ad4572c3cb5611461"
+    },
+    "capture-sources": {
+      "class": "active",
+      "kind": "file",
+      "mode": 436,
+      "sha256": "f155e9e2b06edf95bcc30bbe7aa3af9e7b97abaee39fa353ad0aabc8b1b0449f"
+    },
+    "capture-web-app.js": {
+      "class": "active",
+      "kind": "file",
+      "mode": 436,
+      "sha256": "3534fc27cd894141b615356aafed7168ebb89938a51f49d723111804ab8639a5"
+    },
+    "capture-web-index.html": {
+      "class": "active",
+      "kind": "file",
+      "mode": 436,
+      "sha256": "c430a9848830fdac7f4d257bf8c40e4b5723351c50ecad8424e3dcc8ae17f5b3"
+    },
+    "capture-web-style.css": {
+      "class": "active",
+      "kind": "file",
+      "mode": 436,
+      "sha256": "7c08f06a0919232cd7da852fd0749355ce886a096627656e20bf7337f6ddab3f"
+    },
+    "console-desktop": {
+      "class": "active",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "36c951a38abfa3d7e1d15ce906685f75ec77391babd96230f20fb215cfed3699"
+    },
+    "console-entry": {
+      "class": "active",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "bd24cf2a264d79bc285100ef43c1867ac25e7a8fd732c65b0e3bd6836efa7353"
+    },
+    "dual": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 420,
+      "sha256": "5b82e5850af8802e2d1173ea5f7ddb4c36b8433a21a4112901a298f356b0dadc",
+      "xr_path": "scripts/simulation/teleop_ar5_dual.py"
+    },
+    "golden-app": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "60f8404829927e7dc4712f98e28f189fa050ec600a61a892c2f9d4aa7a12f6dd"
+    },
+    "golden-archive": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 292,
+      "sha256": "18701bf8b79237a33a0b5c2ff54e905a08ed92111675b63ae720563f0e8980b0"
+    },
+    "golden-bounded": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "af2d4de35a965705b5049845dd16820362e9f03dac3a43871be3bc42b033991d"
+    },
+    "golden-copy-pointer": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 384,
+      "sha256": "5c99d6bd93033c9da90cf81c979ad93aed18f9de57cda6ad75ea9296396dffd2"
+    },
+    "golden-desktop": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "2e0599469494bddf7a3057afa699df98246295a8adc68f8e4f842ebf7e45973c"
+    },
+    "golden-panel": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "7af959917c9481b5ea5f63d2616fb66868863f45d6f767633485a26c5d8892bc"
+    },
+    "golden-shim": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "c059b068f2c1e4c5a189382924a788283a04aa231e1408773038ce232ca4f961"
+    },
+    "golden-single": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "933205b55d18278b23ad2040fa845b87d501a9b4b134258a5eff34a1e0bf3e9c"
+    },
+    "legacy-console-app.py": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "bdc216169d274af0f9c5e8053053a931f9029d9e605150badd31bc9ae982a10a"
+    },
+    "legacy-console-controller.py": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "3fce5036475a5d14a839a9aad2e44d5986935ef384a9f35a4f6214b6f436b9b5"
+    },
+    "legacy-console-run.sh": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "9c06e67c943bad297be4d0588812a04ee56f1e4a9c11ab120048656cbd337a1c"
+    },
+    "legacy-console-wrist.py": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "5545778347daa1d8df2c7f4eef513765d11928ade90a50c9545b978d968accd3"
+    },
+    "legacy-panel-01-app.py": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "bdc216169d274af0f9c5e8053053a931f9029d9e605150badd31bc9ae982a10a"
+    },
+    "legacy-panel-01-run.sh": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "9c06e67c943bad297be4d0588812a04ee56f1e4a9c11ab120048656cbd337a1c"
+    },
+    "legacy-panel-02-app.py": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "b655a9d55621262ae7579c725ede401feab413b147ae9a4f71076e357146914f"
+    },
+    "legacy-panel-02-project-location": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 384,
+      "sha256": "b79b29062b8f2fb63a6bd1466858121b3aed5e27358cd1b0e3ec6eaab2cfb05e"
+    },
+    "legacy-panel-02-project-teleop": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "ebecc0959b6f8efa388db764e6c06680fc4e7e60f1ee205134aed795ea6b1b6e"
+    },
+    "legacy-panel-02-run.sh": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "7af959917c9481b5ea5f63d2616fb66868863f45d6f767633485a26c5d8892bc"
+    },
+    "legacy-panel-03-app.py": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "b655a9d55621262ae7579c725ede401feab413b147ae9a4f71076e357146914f"
+    },
+    "legacy-panel-03-project-location": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 384,
+      "sha256": "b79b29062b8f2fb63a6bd1466858121b3aed5e27358cd1b0e3ec6eaab2cfb05e"
+    },
+    "legacy-panel-03-project-teleop": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "ebecc0959b6f8efa388db764e6c06680fc4e7e60f1ee205134aed795ea6b1b6e"
+    },
+    "legacy-panel-03-run.sh": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "7af959917c9481b5ea5f63d2616fb66868863f45d6f767633485a26c5d8892bc"
+    },
+    "legacy-panel-04-app.py": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "b655a9d55621262ae7579c725ede401feab413b147ae9a4f71076e357146914f"
+    },
+    "legacy-panel-04-project-location": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 384,
+      "sha256": "b79b29062b8f2fb63a6bd1466858121b3aed5e27358cd1b0e3ec6eaab2cfb05e"
+    },
+    "legacy-panel-04-project-teleop": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "ebecc0959b6f8efa388db764e6c06680fc4e7e60f1ee205134aed795ea6b1b6e"
+    },
+    "legacy-panel-04-run.sh": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "7af959917c9481b5ea5f63d2616fb66868863f45d6f767633485a26c5d8892bc"
+    },
+    "legacy-panel-05-app.py": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "b655a9d55621262ae7579c725ede401feab413b147ae9a4f71076e357146914f"
+    },
+    "legacy-panel-05-project-location": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 384,
+      "sha256": "b79b29062b8f2fb63a6bd1466858121b3aed5e27358cd1b0e3ec6eaab2cfb05e"
+    },
+    "legacy-panel-05-project-teleop": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "ebecc0959b6f8efa388db764e6c06680fc4e7e60f1ee205134aed795ea6b1b6e"
+    },
+    "legacy-panel-05-run.sh": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "7af959917c9481b5ea5f63d2616fb66868863f45d6f767633485a26c5d8892bc"
+    },
+    "legacy-panel-06-app.py": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "b655a9d55621262ae7579c725ede401feab413b147ae9a4f71076e357146914f"
+    },
+    "legacy-panel-06-project-location": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 384,
+      "sha256": "b79b29062b8f2fb63a6bd1466858121b3aed5e27358cd1b0e3ec6eaab2cfb05e"
+    },
+    "legacy-panel-06-project-teleop": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "ebecc0959b6f8efa388db764e6c06680fc4e7e60f1ee205134aed795ea6b1b6e"
+    },
+    "legacy-panel-06-run.sh": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "7af959917c9481b5ea5f63d2616fb66868863f45d6f767633485a26c5d8892bc"
+    },
+    "legacy-panel-07-app.py": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "60f8404829927e7dc4712f98e28f189fa050ec600a61a892c2f9d4aa7a12f6dd"
+    },
+    "legacy-panel-07-project-location": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 384,
+      "sha256": "b79b29062b8f2fb63a6bd1466858121b3aed5e27358cd1b0e3ec6eaab2cfb05e"
+    },
+    "legacy-panel-07-project-teleop": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "ebecc0959b6f8efa388db764e6c06680fc4e7e60f1ee205134aed795ea6b1b6e"
+    },
+    "legacy-panel-07-run.sh": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "7af959917c9481b5ea5f63d2616fb66868863f45d6f767633485a26c5d8892bc"
+    },
+    "legacy-panel-08-app.py": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "bdc216169d274af0f9c5e8053053a931f9029d9e605150badd31bc9ae982a10a"
+    },
+    "legacy-panel-08-run.sh": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "9c06e67c943bad297be4d0588812a04ee56f1e4a9c11ab120048656cbd337a1c"
+    },
+    "legacy-panel-09-app.py": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 420,
+      "sha256": "b655a9d55621262ae7579c725ede401feab413b147ae9a4f71076e357146914f"
+    },
+    "legacy-panel-09-project-location": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 384,
+      "sha256": "b79b29062b8f2fb63a6bd1466858121b3aed5e27358cd1b0e3ec6eaab2cfb05e"
+    },
+    "legacy-panel-09-project-teleop": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "ebecc0959b6f8efa388db764e6c06680fc4e7e60f1ee205134aed795ea6b1b6e"
+    },
+    "legacy-panel-09-run.sh": {
+      "class": "historical",
+      "kind": "file",
+      "mode": 493,
+      "sha256": "7af959917c9481b5ea5f63d2616fb66868863f45d6f767633485a26c5d8892bc"
+    },
+    "panel-app": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 420,
+      "sha256": "995ba9291803af281354f60dea603da64969fd42874e2380006905a01b40d4ba",
+      "xr_path": "managed-panel/app.py"
+    },
+    "panel-ar5_frame_check": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 420,
+      "sha256": "4da203571876a5db3fed8a9c3bd70a9baca138f990ec8631bacdb95b4e5f6e5e",
+      "xr_path": "managed-panel/ar5_frame_check.py"
+    },
+    "panel-controller": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 420,
+      "sha256": "2a83d3ff1363eb5a445e2c16e2247215b26e70bc94446e65d3a0b37b84295246",
+      "xr_path": "managed-panel/controller.py"
+    },
+    "panel-left_session": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 420,
+      "sha256": "e0714bc3f212291c765004d30971ec77883920c8561889141319a5d62154f18e",
+      "xr_path": "managed-panel/left_session.py"
+    },
+    "panel-panel_mode": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 420,
+      "sha256": "4aff85f4b81bafa38617da981cf3e06912989b23b1e19753ee1178285a95ef4a",
+      "xr_path": "managed-panel/panel_mode.py"
+    },
+    "panel-pointer": {
+      "class": "active",
+      "kind": "file",
+      "mode": 384,
+      "sha256": "b2291cd3b9c680c42f1fbebb84c92d5a19cf598a95ed548624b307b0a5cf2835"
+    },
+    "panel-right_control": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 420,
+      "sha256": "66f4b46ce20962ac87988439b70cd552b0273aa739c79708d8c99407dba3c8ba",
+      "xr_path": "managed-panel/right_control.py"
+    },
+    "panel-right_monitor": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 420,
+      "sha256": "5361b4bcf3f575668ffafbc8adb36f1a950cfa6b315edbb94f312ab9c946f597",
+      "xr_path": "managed-panel/right_monitor.py"
+    },
+    "panel-right_session": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 420,
+      "sha256": "20b9b65cd6a20e706a83161da4274490cae3f02da00ddc44122ffdbe4f8b1615",
+      "xr_path": "managed-panel/right_session.py"
+    },
+    "panel-right_wrist_trace": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 420,
+      "sha256": "f8584860a0c5f6636e95709bb792fd9de254e15a31265b52625b9b16f2474379",
+      "xr_path": "managed-panel/right_wrist_trace.py"
+    },
+    "panel-run": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 493,
+      "sha256": "9b64640fc828082d565b336360a497d690d189b743caff83c56d6f6808ef2424",
+      "xr_path": "managed-panel/run.sh"
+    },
+    "panel-web-base-axes.png": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 420,
+      "sha256": "364a77818e4987debe17ae5adf3e35a0c63a867191fe0688c02910fc957a3910",
+      "xr_path": "managed-panel/web/base-axes.png"
+    },
+    "panel-web-index.html": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 420,
+      "sha256": "5c5b0dbfe7e51881437bba571b4dc3e1b2b29c3546e65e27a98ae45ef5872ac8",
+      "xr_path": "managed-panel/web/index.html"
+    },
+    "panel-web-ui.css": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 420,
+      "sha256": "796045de652bd7dbd09fa912b58f9b77470a15ea719bcc80b564514470d460e9",
+      "xr_path": "managed-panel/web/ui.css"
+    },
+    "panel-web-ui.js": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 420,
+      "sha256": "f1316fcdd739280e37419822c2f534b27c1c266137cf7572a73f7f24fbf9b3ca",
+      "xr_path": "managed-panel/web/ui.js"
+    },
+    "panel-wrist": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 420,
+      "sha256": "d8a68a97757fb3e71025f6021342122fb5b337964a383632b9f34c0d4bff5018",
+      "xr_path": "managed-panel/wrist.py"
+    },
+    "pico-keepawake": {
+      "class": "support",
+      "kind": "file",
+      "mode": 384,
+      "sha256": "f057d1ce63a953efedab1100db8545fc61c8c9187d1e16694494bf8c620997ce"
+    },
+    "pico-service": {
+      "class": "support",
+      "kind": "file",
+      "mode": 384,
+      "sha256": "0436ca13f27f86c7a75c8a9d2770039dfaeb133756c4eb765db2f86543ab8cd8"
+    },
+    "project-pointer": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 384,
+      "sha256": "b79b29062b8f2fb63a6bd1466858121b3aed5e27358cd1b0e3ec6eaab2cfb05e",
+      "xr_path": "managed-panel/project-location"
+    },
+    "registered-shim": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 493,
+      "sha256": "ebecc0959b6f8efa388db764e6c06680fc4e7e60f1ee205134aed795ea6b1b6e",
+      "xr_path": "managed-panel/project-teleop"
+    },
+    "single": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 436,
+      "sha256": "c36081b00bd950d367a8b29faaa68fb5b0fd413d607184242291d875814e5e5a",
+      "xr_path": "scripts/simulation/teleop_ar5.py"
+    },
+    "single-fallback": {
+      "class": "active",
+      "kind": "file",
+      "mode": 509,
+      "sha256": "a5491b76e0009bd10a3728ed753a43d3b042ba7cf14f8fd17b4236a43069cd07"
+    },
+    "xr-controller": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 436,
+      "sha256": "69a5f5d5befd4601c987b790dfb691dca5cda85a7f13caf4f7bf418d94d3fd4d",
+      "xr_path": "scripts/simulation/ar5_operator/controller.py"
+    },
+    "xr-direct_live": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 436,
+      "sha256": "b5e20c49526a973d0544408d7ec80f929725c399eb32a383b7cbb7a1f516cb81",
+      "xr_path": "scripts/simulation/ar5_operator/direct_live.py"
+    },
+    "xr-dual_hardware": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 420,
+      "sha256": "6d667cf6c55cab75968d661395c592296288685fe1809d851d44c2ac8aba24f4",
+      "xr_path": "scripts/simulation/ar5_operator/dual_hardware.py"
+    },
+    "xr-dual_pico": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 420,
+      "sha256": "85295a5112a1bb4b666569b22521e69a6375d85b256d6c115979e3a505940b8d",
+      "xr_path": "scripts/simulation/ar5_operator/dual_pico.py"
+    },
+    "xr-left_live": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 436,
+      "sha256": "aff07407506c59e6c4ea77cf2ad94e883d208eaccfea7448f94d213869d06a90",
+      "xr_path": "scripts/simulation/ar5_operator/left_live.py"
+    },
+    "xr-left_live_can": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 436,
+      "sha256": "64fec5d85a899cf061fc0ff5c5eed86015548065f4c33b6ebc96dad2d28daa5d",
+      "xr_path": "scripts/simulation/ar5_operator/left_live_can.py"
+    },
+    "xr-left_live_sdk": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 436,
+      "sha256": "f83d8ac6d259f94125b0b55d8cfe5e1bc8b4a8669f647c292a1f585cae8fe51c",
+      "xr_path": "scripts/simulation/ar5_operator/left_live_sdk.py"
+    },
+    "xr-left_live_site": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 436,
+      "sha256": "83c415980c1550ea826004434bb7ecf8035bd71c6b37849e94bfe1c134b320be",
+      "xr_path": "scripts/simulation/ar5_operator/left_live_site.py"
+    },
+    "xr-left_pico": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 436,
+      "sha256": "a8545e20931cf08aa6ad1754e66f2bbca85ad0ed01a1b719f60a4e89c4fb2826",
+      "xr_path": "scripts/simulation/ar5_operator/left_pico.py"
+    },
+    "xr-preview": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 436,
+      "sha256": "32f7578d7281b8ade93cca26dc3094fcd3d7f5fe9a0bfd393592c802ee6844da",
+      "xr_path": "scripts/simulation/preview_ar5_left.py"
+    },
+    "xr-records": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 436,
+      "sha256": "c75f17f1a9fe14bb4c47e3de853dae816a8b9ca864477b025ce4e94d61eb8abb",
+      "xr_path": "scripts/simulation/ar5_operator/records.py"
+    },
+    "xr-right_hardware": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": true,
+      "mode": 420,
+      "sha256": "06bb1af1e2a220f9c176e20dad6a876d261d2dee0361983f0c9d84d78c3e7101",
+      "xr_path": "scripts/simulation/ar5_operator/right_hardware.py"
+    },
+    "xr-right_station": {
+      "class": "active",
+      "kind": "file",
+      "matches_initial_git": false,
+      "mode": 420,
+      "sha256": "0543051c7fe1d9c70882481f8f1e1bf2a97f131bc582b60be779c2f9880f5ed6",
+      "xr_path": "scripts/simulation/ar5_operator/right_station.py"
+    }
+  },
+  "schema": "vla-route-lock/1",
+  "single_enrollment_sha256": "6bd1980c4b448bf25504b70cb88ea168481497a71ef5dcf5b2c439a0ba5e1a64"
+}

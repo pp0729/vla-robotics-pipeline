@@ -106,7 +106,10 @@ def read_file(path, *, as_json=False):
             need(len(raw) == st.st_size, "JSON length changed")
             data = json.loads(raw, object_pairs_hook=pairs)
         else:
-            data = hashlib.file_digest(stream, "sha256").hexdigest()
+            digest = hashlib.sha256()
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+            data = digest.hexdigest()
         after = path.lstat()
         need((st.st_dev, st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size) ==
              (after.st_dev, after.st_ino, after.st_mtime_ns, after.st_ctime_ns, after.st_size), "file changed during read")

@@ -42,3 +42,10 @@
 !/scripts/pipeline_evidence.py
 !/scripts/station_delivery.py
 !/scripts/web_task.py
+!/docs/GPT_DAILY.md
+!/docs/STATION_ACCEPTANCE.md
+!/docs/STATION_ROUTE_LOCK.json
+!/scripts/station_routes.py
+!/docs/SERVER_HANDOFF.md
+!/docs/SERVER_FINGERPRINT_PLAN.json
+!/scripts/server_handoff.py

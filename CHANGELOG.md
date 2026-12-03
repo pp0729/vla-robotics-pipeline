@@ -1,5 +1,10 @@
 # 管理项目变更
 
+## 2026-12-03 · 单臂源码归属与工位、训练端接入准备
+
+- 在正式 XR 集成引用登记单臂通用源码。保留现场原件、独立配置、Git 父树和等价检查。[本机 · 来源与验收](local-audit/final-acceptance/adoption/ADOPTION.md)
+- 给网页任务增加直接收件、核准、镜像试装回退和结项入口；登记工位新旧入口、现场验收顺序和服务器离线对照程序。[日常操作](docs/GPT_DAILY.md) · [本机 · 独立审查实物](local-audit/final-acceptance/RESULTS.md)
+
 ## 2026-12-03 · 网页 GPT 与本地 Codex 共同研发
 
 - 开窗时生成带准确代码版本、获准路径和文件哈希的上下文包，外部源码、补丁、ZIP 和本地提交统一受审。[用户指南](docs/WEB_DEVELOPMENT.md)

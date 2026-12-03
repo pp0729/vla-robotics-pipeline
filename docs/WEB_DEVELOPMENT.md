@@ -2,6 +2,8 @@
 
 无论谁写代码，源码的正式入口都是管理目录的 `managed-repos/<project>`。原工作站工程、已安装面板和训练服务器分别是消费端。更新附件放到 `incoming/updates/`，审查完成后才在正式仓形成引用。发布工具从 Git 对象重新取字节。日常只需投件一次。[项目上下文](../PROJECT_CONTEXT.md) · [GPT 提示词](GPT_DEVELOPMENT_PROMPT.md) · [原有工程与分支登记](GIT_PROJECTS.md)
 
+日常可让本地 Codex 完成签发、收件、试装及结项。[一页操作指南](GPT_DAILY.md)
+
 以下命令从管理目录运行，要求 Bash、Git 和 Python 3.11+。辅助函数从命令的 JSON 输出取一个字段，便于复用工具实际生成的编号。
 
 ```bash
