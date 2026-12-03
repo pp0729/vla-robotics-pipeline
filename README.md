@@ -2,6 +2,15 @@
 
 覆盖 GR00T N1.5、PICO 与 MuJoCo 仿真、LeRobot 转换、模型评估、珞石 AR5 真机遥操及三视角采集。2026-12-03 已建立正式本地 Git 管理。标有“本机”的入口需要完整工位或授权恢复副本。
 
+## 开始一次网页 GPT 或本地 Codex 研发
+
+| 手头的任务 | 入口 |
+|---|---|
+| 开新的 GPT 聊天，指定工程、目标和批准的文件 | [统一项目上下文](PROJECT_CONTEXT.md) · [可复制提示词](docs/GPT_DEVELOPMENT_PROMPT.md) |
+| 收到源码、补丁或 ZIP，或要接收本地任务提交 | [从签发到审查、提交与发布](docs/WEB_DEVELOPMENT.md) |
+| 核实一个版本是否真正部署、运行或已经回滚 | [工位发布和进程版本核验](docs/STATION_DELIVERY.md) · [本机 · 离线验收原件](local-audit/web-workflow/VALIDATION.md) |
+| 核对训练服务器的代码；追溯转换、训练、推理及评估 | [两端指纹与实验血缘](docs/PIPELINE_EVIDENCE.md) |
+
 ## 第五阶段常用入口
 
 | 我想做的事 | 从这里开始 |

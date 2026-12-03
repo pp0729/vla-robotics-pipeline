@@ -6,7 +6,7 @@
 
 | 组件 | 唯一开发入口或来源 | 消费方、配置及发布责任 |
 |---|---|---|
-| XR 仿真、遥操、示教和策略执行 | `managed-repos/xr` 的任务分支，日常基点 `development/current-reviewed`。面板已审代码归这里的 `managed-panel/` | 工程路径、独立安装的面板、环境及真实工位叠加件共同决定现场版本。原运行树仅用于运行、取证和迁移时比较。 |
+| XR 仿真、遥操、示教和策略执行 | `managed-repos/xr` 的任务分支，初始开发分支 `development/current-reviewed`，现行基点用 `external_update.py head xr` 解析。面板已审代码归这里的 `managed-panel/` | 工程路径、独立安装的面板、环境及真实工位叠加件共同决定现场版本。原运行树仅用于运行、取证和迁移时比较。 |
 | GR00T 模型与 AR5 适配 | `managed-repos/groot`，基点 `managed/ar5-training` | 训练端选择该 commit、数据 manifest、modality/归一化统计、训练配置和环境。推理端另锁 checkpoint 分片、预处理和 action schema。服务器现态待证。 |
 | Ti5 与 IsaacLab | 参考平台在 `managed-repos/ti5` 开发；`managed-repos/isaaclab` 是固定上游依赖 | 更新需要一个新依赖版本和兼容性实验；现有浅仓仅覆盖锁定提交。Ti5 结果单列，不折算成 AR5 实机验收。 |
 | 三路采集 P06、完整面板及 61 个工位文件 | 现有受控发行包/第三阶段保护件是未入源码库部分的权威字节；老控制台和已安装目录用作证据 | 首次要改某个尚未接管的通用模块，先对安装件与原包做 SHA 对照，在 XR 建唯一受审源码路径和测试，再由制品生成安装件。硬编码工位参数须先提成受控配置，再接管通用源码。已经在 XR 的部分不另设第二源。 |
@@ -49,10 +49,12 @@ python3 -B "$tool" verify "$lab" "$a"
 python3 -B "$tool" probe "$lab" "$a" --task TASK-20261203-003
 ```
 
-工具只写自己在临时区建立的私有演练目录。每一轮实验的 `runs/EXP-*/run.json` 独立保存，即使拒绝旧包也会留记录。成功的子进程另存 `process-scheduler-*.json`；用安装事务 ID 连接 `state.json`，再用包 SHA 找到完整 ZIP。[本机 · 实际运行、异常与两份包](../local-audit/phase5/VERIFICATION.md)
+以上 init、build、install、probe、verify 和 rollback 命令的输出位于独立演练目录。每一轮实验的 `runs/EXP-*/run.json` 独立保存，即使拒绝旧包也会留记录。成功的子进程另存 `process-scheduler-*.json`；用安装事务 ID 连接 `state.json`，再用包 SHA 找到完整 ZIP。[本机 · 实际运行、异常与两份包](../local-audit/phase5/VERIFICATION.md)
 
 ## 从演练迁移到工位
 
 实际路径、单双臂分流、相机服务及桌面硬编码、回退影响和批准点在[本机 · 工位入口与迁移步骤](../local-audit/phase5/STATION_MIGRATION.md)。现有面板可在根目录之外另有副本，旧环境也有 editable 导入。发布前同时核对桌面、面板、单臂 shim、双臂子系统、采集服务和子进程模块出处。若其中一个仍指向旧树，同一包不能被标记为现场已启用。已运行的进程在结束并按新收据重启前仍属于上一场次。
 
 上位机、采集、推理服务与训练进程分别填自己的回执。训练端记录数据切分与权重摘要、输出 checkpoint；推理端重核同一动作次序、采样周期、单位、图像语义及归一化统计；执行器接收的是双方已验证的契约版本。工位配置作为额外版本随收据绑定；左右可同代码分不同配置。坐标、TCP、臂侧或相机身份变更要另开任务验证。版本不兼容、模型缺片或配置摘要失配时保留失败记录，再决定回到哪个已有组合。
+
+网页和本地已审任务通过同一构建器生成带审查号的制品。部署到工位路径镜像时使用 station 子命令及该次制品的计划摘要。首次实际启用应核实登记路径、完成维护窗口授权，并为各真实子进程接入回执。[双渠道开发](WEB_DEVELOPMENT.md) · [工位部署及回滚](STATION_DELIVERY.md) · [实验输入关联](PIPELINE_EVIDENCE.md)

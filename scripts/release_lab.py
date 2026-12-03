@@ -176,6 +176,10 @@ def build(root, management, recipe):
     locks, entries = source_entries(management, recipe)
     manifest = {"format": FORMAT, "label": recipe["label"], "commits": locks, "bindings": recipe["bindings"],
                 "files": {n: meta for n, (_, meta) in entries.items()}}
+    for key in ("source_review", "additional_reviews"):
+        if key in recipe:
+            review_index.inspect(encoded(recipe[key]))
+            manifest[key] = recipe[key]
     with tempfile.TemporaryDirectory(dir=root) as temp:
         tmp = Path(temp) / "release.zip"
         with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_STORED) as archive:
@@ -369,7 +373,12 @@ def main():
             sub.add_argument("--from", dest="previous", required=True, help="expected current package SHA, or none")
         if name == "probe":
             sub.add_argument("--task", required=True)
+    import station_delivery
+    station_delivery.add_commands(commands)
     args = parser.parse_args()
+    if args.command.startswith("station-"):
+        station_delivery.dispatch(args)
+        return
     if args.command == "init":
         print(initialize())
         return

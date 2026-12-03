@@ -20,3 +20,11 @@ git	A	repo:docs/RELEASE_WORKFLOW.md	开发到实验、离线发布工具及迁�
 git	A	repo:docs/LEARNING_SOURCES.tsv	可迁移索引，内容按 SHA 回指授权工作站
 local	B/C	station:knowledge/	学习资料及项目技术映射；授权环境阅读
 local	B/C	station:local-audit/phase5/	原工位入口、测试配方、发布包、安装事务及试次回执
+git	A	repo:PROJECT_CONTEXT.md	GPT 新窗口共用工程说明；每次任务的 Git 基线由签发工具查询
+git	A	repo:docs/WEB_DEVELOPMENT.md	网页与本地研发统一受审及发布
+git	A	repo:docs/PIPELINE_EVIDENCE.md	两端代码指纹与从转换到评估的收据协议
+local	B/C	station:incoming/updates/	网页原始交付的受控接收区
+local	B/C	station:local-audit/web-tasks/	签发的任务上下文、范围与所选原文
+local	B/C	station:local-audit/external-updates/	外件原始字节、逐路径 Diff、冲突和接受收据
+local	B/C	station:local-audit/web-releases/	从已接受提交构建的发布配方及压缩包
+local	B/C	station:local-audit/web-workflow/	工位登记、隔离实测、训练与数据链路核验

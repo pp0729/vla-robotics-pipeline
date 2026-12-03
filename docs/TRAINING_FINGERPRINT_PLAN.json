@@ -1,0 +1,17 @@
+{
+  "schema": "vla-fingerprint-plan/1",
+  "repos": {
+    "groot": [
+      "gr00t/experiment/ar5/data_config.py",
+      "gr00t/experiment/data_config.py",
+      "gr00t/data/dataset.py",
+      "gr00t/model/policy.py",
+      "gr00t/model/gr00t_n1.py",
+      "scripts/gr00t_finetune.py",
+      "scripts/finetune_ar5_batch.sh",
+      "pyproject.toml"
+    ]
+  },
+  "assets": {},
+  "ar5_adapter_repo": "groot"
+}

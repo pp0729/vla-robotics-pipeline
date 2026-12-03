@@ -4,18 +4,19 @@
 
 ## 从任务到提交
 
-从完整管理目录开始，在同一终端保留变量。XR 默认选择 `development/current-reviewed`。其他副本的起始分支见 [Git 工程登记](GIT_PROJECTS.md)。
+从完整管理目录开始，在同一终端保留变量。使用工具解析登记分支与已接受集成引用，以下命令对同一精确提交开任务。其他副本的起始分支见 [Git 工程登记](GIT_PROJECTS.md)。
 
 ```bash
 mgmt=$(pwd -P)
 repo="$mgmt/managed-repos/xr"
+base=$(python3 -B "$mgmt/scripts/external_update.py" head xr | python3 -c 'import json,sys; print(json.load(sys.stdin)["base_commit"])')
 task=$(python3 -B "$mgmt/scripts/new_task.py" '填写具体目标')
 git -C "$repo" status --short --branch
 git -C "$repo" rev-parse HEAD
 git -C "$repo" branch --show-current
 ```
 
-在任务文件中写下 HEAD、源基线号、现场配置指纹和已有未提交文件。先用 `git -C "$repo" diff --stat` 和 `git -C "$repo" diff --cached --stat` 区分已有工作树与暂存修改。干净且独立的副本可运行 `git -C "$repo" switch -c "dev/$task" development/current-reviewed`。已有未提交修改时先保留当前人工作的上下文，用 `git -C "$repo" worktree add -b "dev/$task" "../work-$task" development/current-reviewed` 建独立工作树；后续将 `repo` 设为新工作树的绝对路径。要接续既有任务先核该分支的归属和 HEAD。不要在正在运行的工位树执行这些命令。
+在任务文件中写下 HEAD、源基线号、现场配置指纹和已有未提交文件。先用 `git -C "$repo" diff --stat` 和 `git -C "$repo" diff --cached --stat` 区分已有工作树与暂存修改。干净且独立的副本可运行 `git -C "$repo" switch -c "dev/$task" "$base"`。已有未提交修改时先保留当前人工作的上下文，用 `git -C "$repo" worktree add -b "dev/$task" "../work-$task" "$base"` 建独立工作树；后续将 `repo` 设为新工作树的绝对路径。要接续既有任务先核该分支的归属和 HEAD。不要在正在运行的工位树执行这些命令。
 
 修改后把实际相对路径逐行写进任务的 `paths.txt`，只列已审文件。审前/暂存后的次序如下，例中修改的是一个文件。
 
@@ -35,6 +36,8 @@ python3 -B "$mgmt/scripts/review_index.py" --repo "$repo" --allowlist "$paths"
 首次在独立副本提交前，用 `git -C "$repo" var GIT_AUTHOR_IDENT` 确认作者身份。需要设置时，在该副本用 `git -C "$repo" config --local user.name "你的署名"` 和 `git -C "$repo" config --local user.email "你的授权邮箱"` 写入自己的身份。
 
 经人工审阅再 `git -C "$repo" commit -m "$task 组件：具体改变"`，用 `git -C "$repo" show --stat --oneline HEAD` 和 `git -C "$repo" status --short` 复核。记录实际 commit。只有相应能力通过验收且项目允许时才用 `git -C "$repo" tag -a 'stable/能力/日期-r1' -m '验收范围、会话和证据编号'`；静态通过可用 `review/` 或任务记录，保留已有标签。
+
+任务提交形成后，用 `python3 -B "$mgmt/scripts/external_update.py" review-local xr "$task" "$(git -C "$repo" rev-parse HEAD)"` 生成审核目录，检查报告、Diff 和实际测试，再按该审查号执行 accept。新的网页任务与本地任务都将读到被接受的提交。[双渠道实例与冲突处置](WEB_DEVELOPMENT.md)
 
 ## 完整演练：离线检查一个采集摘要字段
 

@@ -31,3 +31,14 @@
 !/docs/LEARNING_SOURCES.tsv
 !/scripts/release_lab.py
 !/scripts/run_provenance.py
+!/PROJECT_CONTEXT.md
+!/docs/GPT_DEVELOPMENT_PROMPT.md
+!/docs/PIPELINE_EVIDENCE.md
+!/docs/STATION_DELIVERY.md
+!/docs/TRAINING_FINGERPRINT_PLAN.json
+!/docs/WEB_DEVELOPMENT.md
+!/scripts/external_update.py
+!/scripts/pack_web_update.py
+!/scripts/pipeline_evidence.py
+!/scripts/station_delivery.py
+!/scripts/web_task.py

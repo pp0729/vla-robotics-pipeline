@@ -1,5 +1,10 @@
 # 管理项目变更
 
+## 2026-12-03 · 网页 GPT 与本地 Codex 共同研发
+
+- 开窗时生成带准确代码版本、获准路径和文件哈希的上下文包，外部源码、补丁、ZIP 和本地提交统一受审。[用户指南](docs/WEB_DEVELOPMENT.md)
+- 扩展已有发布工具，关联受审 Git 提交、工位计划、安装事务、进程回执及回滚。新增训练端离线对照和分阶段数据/模型收据。[验证原件](local-audit/web-workflow/VALIDATION.md) · [本次任务](work-logs/TASK-20261203-004.md)
+
 ## 2026-12-03 · 第五阶段研发闭环与技术学习
 
 - 增加不可变发布配方、进程内来源记录和可复演的安装/回滚试验。[流程](docs/RELEASE_WORKFLOW.md) · [本机 · 实验收据](local-audit/phase5/VERIFICATION.md)

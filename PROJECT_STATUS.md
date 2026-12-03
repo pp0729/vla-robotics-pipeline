@@ -15,3 +15,5 @@
 管理仓库初始清单、四个独立源码库与验收等级见 [Git · 工程版本](docs/GIT_PROJECTS.md)。工作站授权副本和待执行的异盘备份分别由[本机 · 提交审计](local-audit/phase4/MANAGEMENT_COMMIT.md)与 [Git · 备份计划](docs/MEDIA_BACKUP_PLAN.md)索引。
 
 2026-12-03 已在独立目录完成双仓发布、安装、漂移拒绝、回滚及进程内取证。[本机 · 运行收据](local-audit/phase5/VERIFICATION.md)记录实际覆盖范围。真实启动器保持当前路径，工位启用仍需按[迁移范围](docs/RELEASE_WORKFLOW.md)单独验收。技术学习已有读码与闭卷题，个人掌握程度留待本人验证。
+
+网页与本地修改已有统一签发、审查和受控制品路径。已在隔离的研发库与工位镜像实际验证更新、安装、进程取证和回滚。训练服务器现态与真实工位运行仍以各自实际收据核验。[双渠道操作](docs/WEB_DEVELOPMENT.md) · [本次离线证据](local-audit/web-workflow/VALIDATION.md)
