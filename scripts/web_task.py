@@ -88,6 +88,25 @@ def start(root, args):
     require(len(paths)==len(set(paths)) and 0 < len(paths) <= 100, "choose 1 to 100 distinct paths")
     base = source_head(root,args.project)
     repo = root / "managed-repos" / args.project
+    # Some registered runtime entrypoints are held solely in the protected volume.
+    # They are absent from Git by design and cannot be proposed as new source files.
+    if args.new:
+        from station_delivery import PROFILE, layout
+
+        if (root / PROFILE).is_file():
+            station = layout(root)
+            station_root = station["roots"].get(args.project)
+            if station_root:
+                registered = {row["path"] for row in station["entrypoints"].values()}
+                for name in args.new:
+                    outgoing_name(name)
+                    source_root = station_root
+                    relative = name
+                    if args.project == "xr" and name.startswith("managed-panel/"):
+                        source_root = station["roots"]["panel"]
+                        relative = name.removeprefix("managed-panel/")
+                    require(str(Path(source_root) / relative) not in registered,
+                            "registered runtime entrypoint; review its protected source for adoption before using --new: " + name)
     members = {}
     hashes = {}
     pack_web_update.validate_scope_paths(paths)
