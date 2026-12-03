@@ -1,0 +1,28 @@
+# 双臂机器人 VLA 项目
+
+覆盖 GR00T N1.5、PICO 与 MuJoCo 仿真、LeRobot 转换、模型评估、珞石 AR5 真机遥操及三视角采集。2026-12-03 已建立正式本地 Git 管理。**本页上半部随管理仓库迁移，下半部需要工位受控资产。**
+
+## 普通 Git 检出即可使用
+
+| 用途 | 入口 |
+| --- | --- |
+| 看当前能力和验收范围 | [项目状态](PROJECT_STATUS.md) · [系统范围](PROJECT_OVERVIEW.md) · [变更记录](CHANGELOG.md) |
+| 查独立研发副本和受审提交 | [工程、分支与标签](docs/GIT_PROJECTS.md) · [资产位置](docs/LOCATIONS.tsv) |
+| 开始下一次修改 | [日常 Git 指南与完整示例](docs/DAILY_GIT.md) · [协作规范](AGENTS.md) · [任务模板](work-logs/TEMPLATE.md) · [实验模板](experiments/TEMPLATE.md) |
+| 查哪些文件能提交、查历史编号 | [资产分层](docs/ASSET_LAYERS.md) · [管理仓库逐文件清单](docs/MANAGEMENT_FILES.txt) · [去标识的历史编号目录](docs/HISTORY_CATALOG.tsv) |
+| 规划独立介质保全 | [备份、验真和恢复](docs/MEDIA_BACKUP_PLAN.md) |
+
+## 本机或授权存储恢复后可使用
+
+下列相对路径相对于**完整管理目录**。从 Git 单独克隆时需按[位置表](docs/LOCATIONS.tsv)接回相应资产。
+
+| 用途 | 受控入口 |
+| --- | --- |
+| 核对本轮提交、Diff 与实测容量 | [管理初始提交和清单](local-audit/phase4/MANAGEMENT_COMMIT.md) · [XR 逐文件审查](local-audit/phase4/xr/) · [其他工程审查](local-audit/phase4/repos/) · [最终容量实测](local-audit/phase4/media/CAPACITY_FINAL.json) · [排除和大文件审查](local-audit/phase4/ASSET_REVIEW.md) |
+| 查看和恢复 BL 对象 | [五个基线](BASELINES.md) · [基线文件](BASELINE_MANIFEST.md) · [备份实物](BACKUP_MANIFEST.md) · [恢复检查](RESTORE_VERIFICATION.md) · [复现指南](REPRODUCTION_GUIDE.md) · [运行环境](environment/RUNTIME_ENVIRONMENT.md) |
+| 检索研发历史 | [时间线](DEVELOPMENT_TIMELINE.md) · [问题](ISSUE_INDEX.md) · [版本](VERSION_HISTORY.md) · [决策](DECISION_LOG.md) · [里程碑](MILESTONES.md) · [待补](MISSING_EVIDENCE.md) |
+| 追到会话、附件或证据 | [证据索引](EVIDENCE_MANIFEST.md) · [编号映射](SOURCE_ID_MAP.tsv) · [四窗原卷](archive/chatgpt/INDEX.md) · [跨窗关系](archive/chatgpt/CROSS_CHAT_INDEX.md) |
+| 查源码、技术手册或实验 | [本机工程登记](REPOSITORIES.md) · [26 篇原知识库](docs/KNOWLEDGE_INDEX.md) · [实验入口](experiments/README.md) · [231 个运行目录](experiments/RUN_INDEX.tsv) |
+| 原始盘点 | [资产清单](ASSET_INVENTORY.md) · [Git 状态](GIT_STATUS_REPORT.md) · [历史调查](HISTORY_RECOVERY_REPORT.md) · [风险](RISK_REPORT.md) · [当时计划](NEXT_ACTIONS.md) |
+
+全局目录登记 274 项研发事件、91 个技术问题、168 项版本或代码变更、777 个证据号。真实抓放、离线验证和阶段保护按各自证据验收。可迁移的索引只保留编号、记录类型、来源数及查询位置。

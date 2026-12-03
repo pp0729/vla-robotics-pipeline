@@ -1,0 +1,18 @@
+scope	layer	locator	lookup
+git	A	repo:.	管理项目本地 Git；管理根标记 repo: 指普通检出根
+git	A	repo:docs/HISTORY_CATALOG.tsv	跨机器可查的编号目录
+git	A	repo:docs/GIT_PROJECTS.md	研发对象、分支及标签的可迁移登记
+git	A	repo:scripts/	受审通用工具
+local	B	station:managed-repos/{xr,groot,ti5,isaaclab}/	独立研发 Git 库；station: 指完整工作站管理目录，可用授权存储重建
+local	B	station:protection/20261203/	工程保护卷、Git Bundle 与独立恢复镜像，内含指定现场证据
+local	B	station:environment/20261203/	用户态环境保全与恢复
+local	B/C	station:local-audit/phase4/	逐文件审查、容量、提交凭证、Diff、风险
+local	C	station:archive/chatgpt/	原始 ChatGPT ZIP、附件与窗口审查
+local	C	station:SOURCE_ID_MAP.tsv	EVT/ISS/VER 返回原路径、原窗口及行号
+local	C	station:EVIDENCE_SOURCES.tsv	EVD 返回机器原路径及字节校验
+local	C	station:experiments/RUN_INDEX.tsv	机器运行原 ID 及原件路径
+local	C	station:work-logs/	逐任务反馈、具体记录与实际差异
+external	B	asset:XR_WORKTREE	当前实际工位，路径由本机 REPOSITORIES.md 定位
+external	C	asset:WORK_NOTES	独立维护的 26 篇工作笔记，由本机知识索引定位
+external	C	asset:TRAINING_STORAGE	训练数据和模型服务器；远端实物以授权清单为准
+excluded	D	excluded:account-material	无项目副本；不登记个人账户入口
