@@ -1,8 +1,12 @@
 # 独立介质备份与离线恢复
 
-## 2026-12-14 实测范围
+## 2026-12-14 仿真补卷后的当前范围
 
-本轮容量以 [本机 · 新白名单](../protection/20261214-git/MEDIA_SCOPE.tsv) 和 [本机 · 容量收据](../protection/20261214-git/CAPACITY.json) 为准。沿用原三档，排除这次已经验证、可重新展开的两个 `restore-check` 目录。core 包含两代工程、原环境、五窗、数据和三份 Git 保护件。权重及训练服务器资产待授权和核验后单列。下文旧清单用于对照。首次转存应选新白名单，写盘前对静止来源重新执行 plan、seal，向授权的独立介质写入后再做 verify 和恢复抽查。
+请使用 [本机 · 新范围](../protection/20261214-simulation/MEDIA_SCOPE.tsv) 和 [本机 · 增量容量](../protection/20261214-simulation/CAPACITY.json)。沿用上一版源，另排除新增的工程恢复区和环境恢复树。核心档已含仿真保护件。research 档保留未压缩日志原目录，便于后续新增文件一并入卷，容量中会同时计算已压缩的保护件。旧容量为本次补卷前的记录。外部传输量仍为 0 B。
+
+## 2026-12-14 真机补卷时的范围（历史）
+
+本轮容量以 [本机 · 新白名单](../protection/20261214-git/MEDIA_SCOPE.tsv) 和 [本机 · 容量收据](../protection/20261214-git/CAPACITY.json) 为准。沿用原三档，排除这次已经验证、可重新展开的两个 `restore-check` 目录。core 包含两代工程、原环境、五窗、数据和三份 Git 保护件。权重及训练服务器资产待授权和核验后单列。下文旧清单用于对照。首次转存应选页首最新白名单，写盘前对静止来源重新执行 plan、seal，向授权的独立介质写入后再做 verify 和恢复抽查。
 
 仅需确认已批准的独立物理介质挂载点、备份档位及 B/C 类资料权限。远程 Git 另需三个受控项目目标地址与可发引用范围，检查完整对象历史、现有远程和目标分支后才安排首次传输。完整受控 Bundle 和保护卷不随代码上传。
 
@@ -24,7 +28,7 @@
 set -euo pipefail
 umask 077
 cd "$(git rev-parse --show-toplevel)"
-scope=protection/20261214-git/MEDIA_SCOPE.tsv
+scope=protection/20261214-simulation/MEDIA_SCOPE.tsv
 tool=scripts/media_snapshot.py
 batch=$(mktemp -d "${TMPDIR:-/tmp}/vla-media.XXXXXXXX")
 python3 -B "$tool" plan "$scope" "$batch/review.json" --profile reference

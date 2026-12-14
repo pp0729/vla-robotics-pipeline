@@ -1,5 +1,19 @@
 # 工程范围与系统链路
 
+<a id="sim-to-real"></a>
+## 复习主线与接口变化
+
+从 [GR00T 复现记录](protection/20261214-simulation/restore-check/research/work-notes/projects/gr00t-n15/validation-record.md) 进入 [PICO 人工抓放](protection/20261214-simulation/CONTROL_VERIFICATION.md)，沿 [原始观测 → 两种转换 → 四批训练清单](protection/20261214-simulation/DATA_VERIFICATION.md) 读到 [11 月新 B 批](experiments/README.md#sim)，再查 [仿真到真机代码谱系](archive/chatgpt/CHAT-003/TELEOP_VERSION_LINEAGE.md) 和下文真实左臂链路。
+
+| 边界 | 11 月 MuJoCo B | 12 月真机 Native |
+| --- | --- | --- |
+| 遥操 | PICO 位姿、相对映射、双臂 IK、仿真执行器 | 沿用输入和部分映射，接入真机回读与 SDK，后期直接跟随。以启动链判断 IK 是否参与 |
+| 观测 | 左腕、右腕、高位 RGB，任务文本，18 维实测铰链角 | 三路 RGB 与文本，未输入实测机器人 state |
+| 监督 | 20 Hz 取图，观测周期 k 对应 100 Hz 的 k+1。模型学习补偿前的 14 个绝对臂关节和 2 个绝对夹爪目标 | 15 Hz，基座系法兰平移增量、旋转向量增量与绝对开度比例 |
+| 推理与执行 | 16×16，模型页同步等待，左臂执行、右臂保持。服务参数指向新 B checkpoint-20000 | 16×7，真实控制桥接入左臂。Native checkpoint-10000，现场证据按 V8 等版本查阅 |
+
+后续开发从两仓 `refs/vla/integration` 的当前值开任务。读取恢复目录、历史工作树和原 ZIP 只用于比对。更换场景或机器人时先重新核对相机顺序、坐标、时钟、归一化和执行器语义，再核对同一训练批次的服务与权重。
+
 ## 2026-12 · 真实左臂链路
 
 示教与时序核查 → 人工复核 → Native 转换 → GR00T N1.5 微调 → 训练集回放 → 三相机预览与任务文本 → 服务预测 → 工位控制桥 → SDK 与腕口 → 新一轮观测。右腕提供输入，动作只针对左臂及左爪。

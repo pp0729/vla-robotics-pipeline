@@ -1,5 +1,15 @@
 # 双臂机器人 VLA 项目
 
+## 从仿真到真机
+
+| 选择主线 | 复习与查证 | 复现或继续开发 |
+| --- | --- | --- |
+| **仿真 VLA** | [本机 · 九项验收与保存位置](protection/20261214-simulation/RESTORE_VERIFICATION.md) · [示教和四批训练集](protection/20261214-simulation/DATA_VERIFICATION.md) · [PICO 与 15 场抓放](protection/20261214-simulation/CONTROL_VERIFICATION.md) | [独立目录复算第一条示教](REPRODUCTION_GUIDE.md#sim-check) · [训练、服务和实验](experiments/README.md#sim) |
+| **真机 VLA** | [Native 输入输出](docs/PIPELINE_EVIDENCE.md) · [本机 · 30 条质检至 28 条训练](CLOSEOUT_AUDIT.md#episodes) · [V8 现场证据和版本](BASELINES.md) | [部署版本与恢复](protection/20261214-closeout/RESTORE_VERIFICATION.md) · [工位接入边界](docs/STATION_ACCEPTANCE.md) |
+| **Sim-to-Real** | [同一条主线的接口变化](PROJECT_OVERVIEW.md#sim-to-real) · [真机遥操继承](archive/chatgpt/CHAT-003/TELEOP_VERSION_LINEAGE.md) · [26 篇原笔记](knowledge/NOTES_MAP.md) | [代码归属](docs/GIT_PROJECTS.md) · [新任务](docs/GPT_DAILY.md) · [本机 · 训练端缺件](MISSING_EVIDENCE.md) |
+
+仿真已用备份独立复算 34 条示教。15 场左臂自主抓放是历史仿真结果。真机 V8 有至少一次抓取反馈。两套训练权重均待服务器取证。详细证据和恢复树限本机或授权副本查阅。
+
 ## 12 月真机 VLA 归档入口
 
 **左臂 Native 已有 28 条示教转换、微调终端摘录、训练集回放和真机执行记录。V8 至少一次抓取成功，完整入管及人工介入情况待核。** V11 有最后一批运行记录，V13 是最新交付，自主预检失败。新开发使用正式集成引用，工位未切换。
