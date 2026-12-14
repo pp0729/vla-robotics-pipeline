@@ -1,5 +1,20 @@
 # 离线核对训练端版本与数据、模型、运行血缘
 
+## 真实左臂数据与实验链 · 2026-12-14
+
+**AR5 左臂 Native（2026-12-03/04）**。原批 30 条，人工通过原序 1–11、13–29，按原顺序映射为 0–27。12、30 失败保留。28 条共 10,753 组三图，去掉 186 组起始空闲及每条最后一组无后继记录，得到 10,539 行。三视角 RGB（左腕、右腕、固定）加任务文本，不输入机器人实测 state。15 Hz 下目标为 16×7 的 float32 动作块，前三维是基座系法兰平移增量（米），随后是按提交顺序复合的旋转向量增量（弧度），末维为绝对夹爪目标比例 0–1。目标指令不能代替回读。Motion 片段集、Full 的 8 维状态和 15 维动作、仿真 B 的绝对目标各自单列，均不能混用 Native 的统计量、检查点适配器或评估结果。
+
+| 关口 | 追溯来源 | 本批核验 |
+| --- | --- | --- |
+| 原始 → 选样 | `batch_files.sha256`、人工复核表、`provenance/episodes.jsonl` | 原始序号 n 对 Native 索引的映射为 n−1（1–11）、n−2（13–29）。原帧号以 source_frames 为准 |
+| 选样 → 标签 | XR `ar5_vla/native/reconstruct_delta.py`、`export_native.py`、`meta/modality.json` | 法兰增量在相邻三路图组到齐时间之间统计，旋转按序复合，夹爪取区间末 CAN 目标除以 255 |
+| 标签 → 模型 | GR00T `ar5_vla/native/training/ar5_native_config.py`、`check_native.py`、`train_native.py` | Native 训练集 28 条全部进入本次离线回放。T06 为训练终端摘录，不提供完整实参 |
+| 模型 → 执行 | GR00T `ar5_vla/service/serve_policy.py`、XR `ar5_vla/deploy/live_protocol.py` 和 `live_bridge.py` | 通过 ZIP SHA、run、plans_file、checkpoint、预测序号及动作前缀关联。V8 三场共 325 条四步前缀，单次桥接不保证整块执行完毕 |
+
+离线回放每 16 帧预测一次，去噪 4 步，seed 42。平移分量 MAE 0.59926837 mm，旋转向量分量 MAE 0.08590497°，夹爪目标 MAE 0.01307084。控制端重取图并执行预测前缀，与等间隔训练集回放分开报告。`warmup` 是日志显式标志，不能拿已标记的条数估计所有初始化预测。旧计划中的仿真路径只适用于其明示批次。
+
+[本机 · 逐集与逐场对照](../CLOSEOUT_AUDIT.md) · [本机 · 后续补证](../archive/chatgpt/CHAT-005/EVIDENCE_MATCH_REPORT.md)
+
 网页 GPT 和本地 Codex 的变更都先进入归属工程的本地 Git，再从同一发布物登记实验。代码对齐用本工具的跨机观测；实际运行另用第五阶段安装收据与进程侧车。以下命令从完整管理目录运行，需要 Python 3.11+、Git。工具只读明确选择的源文件和数据，以新文件保存结果，已存在的输出会拒绝覆盖。[工具](../scripts/pipeline_evidence.py) · [GR00T 选择计划](TRAINING_FINGERPRINT_PLAN.json) · [子进程取证接口](../scripts/run_provenance.py)
 
 ## 一份计划，两端执行

@@ -1,5 +1,9 @@
 # 训练服务器接入与服务器端版本核验
 
+## 本次真实左臂 Native 实验
+
+以 [本机 · 训练端最小核查](../REPRODUCTION_GUIDE.md) 列明的实验、数据集和检查点为目标。服务器曾从独立部署目录加载 `serve_policy.py`，适配模块位于 Native 数据目录的 `training/`。管理副本已经归属到 GR00T 的 `ar5_vla/{native,service,offline_eval}`，不能拿这次重建提交代填历史 HEAD。下面交易流程和原仿真文件计划仍用于各自范围。
+
 **首次开通只取证。** 在工作站生成指纹计划和可信 SHA，由授权服务器操作者在本站运行同一版工具。当前已经验证隔离副本的更新与回退路径。实际服务器当前的工作树、已运行进程、权重和空闲资源需该机器的回执。[历史实址和证据等级（受控）](../local-audit/final-acceptance/server/SERVER_LOCATIONS.md)
 
 | 工作 | 实际源码接口 | 首次核查的对象 |

@@ -28,3 +28,8 @@ local	B/C	station:local-audit/web-tasks/	签发的任务上下文、范围与所
 local	B/C	station:local-audit/external-updates/	外件原始字节、逐路径 Diff、冲突和接受收据
 local	B/C	station:local-audit/web-releases/	从已接受提交构建的发布配方及压缩包
 local	B/C	station:local-audit/web-workflow/	工位登记、隔离实测、训练与数据链路核验
+local	B/C	station:archive/chatgpt/CHAT-005/	第五窗原件、来源及核验
+local	B/C	station:protection/20261214-closeout/	增量数据卷、依赖和恢复验证
+local	B	station:protection/20261214-git/	本地 Git 保护件、源码归属及引用
+local	C	station:local-data/	Motion、Full、Native 三套独立输出
+local	B/C	station:local-deploy/ar5_left_native/	载荷与运行目录

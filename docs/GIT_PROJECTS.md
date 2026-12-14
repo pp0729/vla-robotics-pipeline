@@ -1,5 +1,30 @@
 # 本地独立研发 Git 副本
 
+## 2026-12-14 · CHAT-005 原件与正式代码
+
+本次保留原开发分支和原运行树，两个仓库均通过既有 `review-local` 和 `accept` 衔接 `refs/vla/integration`。下一任务由 `python3 -B scripts/external_update.py head xr` 或 `head groot` 返回的 `base_commit` 决定起点。普通目录中的旧 HEAD 继续保留。网页工作从新签发包开始，不再修改 Downloads 或 releases 下的副本。
+
+| 仓库 | 正式集成提交和单父提交 | 收录范围 |
+| --- | --- | --- |
+| XR | `7ea1007ec0e0afb371e537fd7f1c2315948c7089` ← `d2652c6f95c4cbec583e7d4e7ff047e1d8047d0f` | `ar5_vla/{qc,review,timeline,native,deploy}` 共 23 个 Python 文件，工位侧选最新 V13 交付作为开发起点 |
+| GR00T | `17e4ec2c0afb291816e4738df2c0dcab43721638` ← `fea755fd776623e3b08644b153bbd7e70df459a9` | `ar5_vla/{native,offline_eval,service}` 共 6 个 Python 文件，服务脚本跨 13 包共用 |
+
+两仓各有 `review/TASK-20261214-001`。增量提交一律使用实际审查日。附注标签指向**事后重建的代码视图**，历史链顺序以交付物证据和版本号组织，不推断原作者的 Git 父子关系。集成提交从正式父树单独纳入选定文件，不合入历史试错分支。两仓热路径的最新代码与重建末端同路径同字节，另外增加受控装配说明。
+
+| 版本及证据等级 | 两库同名附注标签 | XR 重建提交 |
+| --- | --- | --- |
+| V8 · 至少一次抓取，三场候选 | `field-associated/chat005-v8-grasp-code` | `8b65972ebf1f18fac264ad0ff77b731356c4144e` |
+| V11 · 7 场实跑 | `field-associated/chat005-v11-run-code` | `a9676bf4dbe38c97fffcb29f601d84790071b84b` |
+| V13 · 最新交付，自主预检失败 | `candidate/chat005-v13-code` | `d1cba9a3f7c112fc7c3a8985a6281f32c285c764` |
+
+三个 GR00T 附注标签共同指向 `a08870f4646272c3dec09d82e87bc64df486f2de`。XR 其他十版用 `reconstruction/chat005-vN`（N 取实际版本整数），另保留 Motion、Full、Native 重建点。GR00T 保留 Full 与 Native 重建点。`candidate/chat005-log-fix-not-installed` 对应归档中的日志补丁，只应用在 XR 隔离索引，未进入集成或实机。
+
+工作站 17 包共 116 个直接 Python 成员，62 种字节（XR 51、GR00T 11）。V4/V10/V12 新增 12 种，嵌套 ZIP 另有 3 种，合计 77 种（XR 66、GR00T 11）。全部映射到 Git，当前维护其中 29 种。38 种原字节直接相同，38 种把设备、主机或批次等值换为位置明确的 `__AR5_*__` 源码占位符，1 种历史 Motion 脚本仅做空白规范化。原件一律按原 SHA 保全。受管代码供审查、继续开发，含占位符的源码须与受控材料在独立目录结合后再验收，不可直接拿到现场运行。
+
+[本机 · 逐成员映射](../protection/20261214-git/SOURCE_MAP.tsv) · [本机 · 版本及现场映射](../protection/20261214-git/VERSION_MAP.tsv) · [本机 · 全部重建与集成提交](../protection/20261214-git/COMMITS.tsv) · [本机 · 恢复结果](../RESTORE_VERIFICATION.md)
+
+## 12 月 3 日初始纳管记录
+
 `station:managed-repos/` 是完整本地管理目录中的路径。此表可随管理 Git 迁移；需要独立副本或授权备份才能读取列出的对象。所有新提交和附注标签在本次审查时创建；提交树表达受审源码，原始运行日期、工位参数和现场验收沿用对应基线及证据号。
 
 | 副本及分支 | 实际 HEAD | 历史和本期变化 |
